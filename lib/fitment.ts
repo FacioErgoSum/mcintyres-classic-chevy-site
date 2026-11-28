@@ -31,7 +31,34 @@ const TWO_DOOR_SEDAN_PART = /quarter (panel|window|glass)|inner quarter|door (sk
 // Panels that only passenger cars have; a wagon, Nomad or sedan delivery uses its own.
 const PASSENGER_PART = /\btrunk\b|tail pan|quarter panel (section|skin|patch)|quarter to trunk/;
 
-export type Fitment = { years: Year[]; bodies: BodyId[] }; // bodies [] = fits every body style
+// bodies [] = fits every body style. byYear, when set, gives each year its own body styles
+// (from Dad's review: e.g. every ’55, but only ’56 and ’57 convertibles); years and bodies
+// are then the combined lists.
+export type Fitment = { years: Year[]; bodies: BodyId[]; byYear?: Partial<Record<Year, BodyId[]>> };
+
+/** Body styles made in a year: no 4-door hardtop in 1955. */
+export const bodiesForYear = (y: number): BodyId[] => BODIES.map((b) => b.id).filter((b) => !(y === 1955 && b === '4-door-hardtop'));
+
+/**
+ * Fitment from a year-by-year list ({1955: [], 1956: ['convertible']}). A year that's missing
+ * doesn't fit; [] or every body style made that year means all body styles.
+ */
+export function fitmentByYear(byYear: Partial<Record<number, string[]>>): Fitment {
+  const out: Partial<Record<Year, BodyId[]>> = {};
+  for (const y of YEARS) {
+    const list = byYear[y];
+    if (!list) continue;
+    const valid = bodiesForYear(y);
+    const picked = valid.filter((b) => list.includes(b));
+    if (list.length && !picked.length) continue; // e.g. only a ’55 4-door hardtop, which wasn't made
+    out[y] = !list.length || picked.length === valid.length ? [] : picked;
+  }
+  const years = YEARS.filter((y) => out[y]);
+  const lists = years.map((y) => out[y]!);
+  const bodies = lists.some((l) => !l.length) ? [] : BODIES.map((b) => b.id).filter((id) => lists.some((l) => l.includes(id)));
+  const allSame = lists.every((l) => l.length === lists[0].length && l.every((b) => lists[0].includes(b)));
+  return allSame ? { years, bodies: lists[0] ?? [] } : { years, bodies, byYear: out };
+}
 
 export function yearsFromTitle(title: string): Year[] {
   const range = title.match(/\b(?:19)?(5\d)\s*-\s*(?:19)?(5\d)\b/);
@@ -116,11 +143,24 @@ export function fitmentFromTitle(title: string): Fitment {
 
 export function fits(f: Fitment, year?: number, body?: string): boolean {
   if (year && !f.years.includes(year as Year)) return false;
+  if (body && f.byYear) {
+    return (year ? [year as Year] : f.years).some((y) => { const l = f.byYear![y]; return !!l && (!l.length || l.includes(body as BodyId)); });
+  }
   if (body && f.bodies.length && !f.bodies.includes(body as BodyId)) return false;
   return true;
 }
 
 export function describeFitment(f: Fitment): string {
+  if (f.byYear) {
+    // group years that share the same body styles: "’55 Chevrolet, all body styles; ’56 and ’57 Chevrolet convertible"
+    const groups: { years: Year[]; bodies: BodyId[] }[] = [];
+    for (const y of f.years) {
+      const l = f.byYear[y] ?? [];
+      const g = groups.find((x) => x.bodies.length === l.length && x.bodies.every((b) => l.includes(b)));
+      if (g) g.years.push(y); else groups.push({ years: [y], bodies: l });
+    }
+    return groups.map((g) => describeFitment(g)).join('; ');
+  }
   const yrs = f.years.length === 3 ? '’55, ’56 and ’57' : f.years.map((y) => `’${String(y).slice(-2)}`).join(' and ');
   if (!f.bodies.length) return `${yrs} Chevrolet, all body styles`;
   const names = BODIES.filter((b) => f.bodies.includes(b.id)).map((b) => (b.id === 'nomad' ? b.name : b.name.toLowerCase()));

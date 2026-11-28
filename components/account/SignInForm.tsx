@@ -4,8 +4,8 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 
 type Mode = 'signin' | 'signup';
 
-// Facebook sign-in is off while Meta reviews the app. Set to true once it's Live.
-const FACEBOOK_LOGIN = false;
+// Facebook sign-in: Meta approved the app. Set to false to hide the button again.
+const FACEBOOK_LOGIN = true;
 
 export default function SignInForm({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>('signin');

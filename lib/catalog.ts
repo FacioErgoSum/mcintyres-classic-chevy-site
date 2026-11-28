@@ -7,6 +7,7 @@ import { needsFreight } from './shipping';
 import { lineFromCategories } from './lines';
 import { shortYears } from './years';
 import { stockFor, type Stock } from './stock';
+import { loadReviews, reviewFitment, type Review, type Reviews } from './reviews';
 
 export type Photo = { thumb: string; large: string; original: string };
 
@@ -28,6 +29,8 @@ export type Part = {
   /** Complete bodies: freight is quoted per order, so they can't be bought online. */
   quoteOnly: boolean;
   stock: Stock; // Golden Star's stock and the most a customer can order
+  /** Dad checked the fitment on /review: 'approved' (the guess was right) or 'corrected'. */
+  reviewed?: Review['status'];
 };
 
 // Complete bodies ship by special truck freight that Golden Star quotes per order
@@ -263,11 +266,36 @@ function localAll(): Row[] {
   return (localRows = rows);
 }
 
+// Dad's answers from /review (data/fitment-review.json) replace the guess from the title.
+function applyReview(p: Part, r: Review | undefined): Part {
+  if (!r) return p;
+  const notTri = !!r.notTriFive;
+  return {
+    ...p,
+    fitment: reviewFitment(r),
+    areas: notTri ? [] : r.areas,
+    line: notTri ? (p.line === 'tri-five' ? 'other' : p.line) : 'tri-five',
+    triFive: !notTri,
+    reviewed: r.status,
+  };
+}
+
 let cache: { at: number; parts: Part[] } | null = null;
+let reviewed: { from: Part[]; reviews: Reviews; parts: Part[] } | null = null;
 const TTL_MS = 10 * 60 * 1000;
 
-/** Every published Tri-Five part (the site's focus). */
+/** Every published Tri-Five part (the site's focus), with Dad's fitment answers. */
 export async function allParts(): Promise<Part[]> {
+  const guessed = await allPartsAsGuessed();
+  const reviews = loadReviews();
+  if (reviewed?.from === guessed && reviewed.reviews === reviews) return reviewed.parts;
+  const parts = guessed.map((p) => applyReview(p, reviews[p.handle])).filter((p) => p.triFive);
+  reviewed = { from: guessed, reviews, parts };
+  return parts;
+}
+
+/** Every Tri-Five part with fitment as guessed from its title (before Dad's answers). For /review. */
+export async function allPartsAsGuessed(): Promise<Part[]> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.parts;
   let parts: Part[];
   if (URL && KEY) parts = await triFiveFromSupabase();
@@ -281,13 +309,16 @@ export async function allParts(): Promise<Part[]> {
 export async function getPart(handle: string): Promise<Part | null> {
   const tri = (await allParts()).find((p) => p.handle === handle);
   if (tri) return tri;
+  const review = loadReviews()[handle];
   if (URL && KEY) {
     const { data } = await withColumns((cols) => db().from('products').select(cols).eq('is_published', true).eq('handle', handle).maybeSingle());
-    return data ? toPart(data as unknown as Row) : null;
+    const p = data ? toPart(data as unknown as Row) : null;
+    return p && applyReview(p, review);
   }
   if (LOCAL) {
     const r = localAll().find((x) => x.handle === handle);
-    return r ? toPart(r) : null;
+    const p = r ? toPart(r) : null;
+    return p && applyReview(p, review);
   }
   return null;
 }

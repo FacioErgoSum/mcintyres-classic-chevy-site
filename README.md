@@ -17,6 +17,11 @@ It reads parts from the Supabase database that `golden-star-scraper` fills.
 | `/about` | Dad's story from the old Wix site, with the chassis photo |
 
 Fitment (year and body style) is worked out from each part's title in `lib/fitment.ts`.
+Dad's corrections override that guess: run `npm run dev` and open http://localhost:3000/review
+(the Fitment Check). Each part shows what the site thinks; press **Correct** if it's right, or change the
+years, body styles or area and press **Update**. Answers are saved to `data/fitment-review.json`
+(with Dad's notes), and the site uses them right away. Commit that file and deploy to put them online.
+The review page only works on your own computer; on the live site it's a 404.
 Areas of the car come from Golden Star's categories in `lib/areas.ts`.
 Shipping is in `lib/shipping.ts`: $20 per order for small parts, $275 per order when anything needs freight.
 
