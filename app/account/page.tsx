@@ -7,6 +7,7 @@ import { trackingUrl } from '@/lib/tracking';
 import NewListButton from '@/components/account/NewListButton';
 import { orderNumber } from '@/lib/order-email';
 import { CAR_COLUMNS, carFromRow, carLabel, carName } from '@/lib/cars';
+import { adminEmails } from '@/lib/admin';
 
 export const metadata: Metadata = { title: 'Your account', robots: { index: false } };
 export const dynamic = 'force-dynamic';
@@ -42,6 +43,7 @@ export default async function AccountPage() {
     sb.from('wishlists').select(`id, name, shared, ${CAR_COLUMNS}, wishlist_items(count)`).order('created_at'),
   ]);
   const setupMissing = [orders.error, lists.error].some((e) => e && /relation|does not exist|schema cache/i.test(e.message));
+  const isAdmin = !!user.email_confirmed_at && adminEmails().includes((user.email || '').toLowerCase());
   const name = (user.user_metadata?.full_name || user.user_metadata?.name || '').toString().split(' ')[0];
 
   return (
@@ -50,6 +52,12 @@ export default async function AccountPage() {
         <h1>{name ? `Hi, ${name}` : 'Your account'}</h1>
         <p className="text-lg">Signed in as <strong>{user.email}</strong></p>
       </div>
+
+      {isAdmin && (
+        <p>
+          <Link href="/admin/prices" className="btn-main sm:w-auto">Prices &amp; margins (admin)</Link>
+        </p>
+      )}
 
       {setupMissing && (
         <p role="alert" className="rounded-lg bg-matador/10 border-[3px] border-matador p-4 text-lg">

@@ -292,6 +292,12 @@ let cache: { at: number; parts: Part[] } | null = null;
 let reviewed: { from: Part[]; reviews: Reviews; parts: Part[] } | null = null;
 const TTL_MS = 10 * 60 * 1000;
 
+/** Drops this server's copy of the catalog, so an admin's price or stock edit shows on the next page load. */
+export function forgetCachedParts() {
+  cache = null;
+  reviewed = null;
+}
+
 /** Every published Tri-Five part (the site's focus), with Dad's fitment answers. */
 export async function allParts(): Promise<Part[]> {
   const guessed = await allPartsAsGuessed();

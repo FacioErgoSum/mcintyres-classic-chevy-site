@@ -10,6 +10,7 @@ import Gallery from '@/components/Gallery';
 import SaveToList from '@/components/account/SaveToList';
 import BackLink from '@/components/BackLink';
 import ShareButtons from '@/components/ShareButtons';
+import AdminPartPanel from '@/components/admin/AdminPartPanel';
 import { siteUrl } from '@/lib/site';
 
 export const revalidate = 600;
@@ -71,6 +72,8 @@ export default async function PartPage({ params }: { params: P }) {
           )}
         </dl>
       </div>
+
+      <AdminPartPanel handle={part.handle} />
 
       {part.quoteOnly ? (
         <section className="space-y-3 rounded-xl border-[3px] border-brand p-5">

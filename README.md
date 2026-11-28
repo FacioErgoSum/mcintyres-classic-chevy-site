@@ -60,6 +60,24 @@ and the original is the fallback if a copy is missing.
 
 Customer questions appear in Table Editor → `consult_requests`; their photos are in Storage → `customer-photos`.
 
+## Prices, margins and stock (admin)
+
+Put your emails in `ADMIN_EMAILS` (comma separated) in `.env.local` and in Netlify's environment
+variables, then sign in on the site with one of them (Google, Facebook or email; the email must be confirmed).
+
+- **Each part page** gets a box only you see: our price, our cost, Golden Star's retail, the margin
+  after card fees, how long ago Golden Star's price and stock were read, and boxes to change the price or stock.
+- **/admin/prices** (also linked from your account page) lists every Tri-Five part with the same numbers.
+  Sort by margin or by how out of date the stock is, filter to low margins, hand-set prices or stale stock,
+  and click a part to edit it. Other makes are searched instead of listed.
+- A price you set there is **locked** (`price_locked`), so the next `npm run upload` in the scraper keeps it.
+  Press **Unlock** to hand it back to `pricing.js`.
+- Stock you set by hand counts as a fresh check until the next `npm run stock`.
+- Ages turn amber and red as they get old: stock after 2 and 5 days, Golden Star prices after 8 and 30 days.
+
+Run `supabase/admin-pricing.sql` once so the public can't read the `cost` column (the publishable key
+in the browser could read it before).
+
 ## Put it online (Netlify)
 
 1. Push this folder to GitHub.
