@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EXTRA_PART_USD, FREIGHT_USD, GS_PACKING_FEE_USD, MERCH_MAILER_USD, PRINTFUL_SHIPPING_USD, SMALL_PARCEL_USD } from '@/lib/shipping';
+import { EXTRA_PART_USD, FREIGHT_USD, GS_PACKING_FEE_USD, MERCH_MAILER_USD, PRINTFUL_SHIPPING_USD, SMALL_PARCEL_USD, INTL_MAILER_USD, INTL_PRINTFUL_USD } from '@/lib/shipping';
 import { CONTACT_EMAIL, CONTACT_PHONE, DAMAGE_REPORT_HOURS, POLICY_UPDATED, RETURN_DAYS } from '@/lib/policy';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function ShippingReturns() {
         <p>
           Most reproduction sheet metal ships straight from our supplier’s warehouse in Lewisville, Texas. Parts we make ourselves
           (McIntyre Made) ship from our shop in Scranton, Kansas. Printed shirts and hats are printed and shipped by our print shop.
-          An order can arrive in more than one package. We ship to addresses in the United States only.
+          An order can arrive in more than one package. Parts and panels ship only to the 48 contiguous states and Washington, DC (not Alaska, Hawaii, APO/FPO addresses or US territories). Merch ships worldwide.
         </p>
       </section>
 
@@ -33,7 +33,7 @@ export default function ShippingReturns() {
           <li><strong>Small parts by ground:</strong> {usd(SMALL_PARCEL_USD)} per order, plus {usd(EXTRA_PART_USD)} for each extra part.</li>
           <li><strong>Large panels by truck freight:</strong> {usd(FREIGHT_USD)} per order, no matter how many parts. Floor pans, quarter panels, fenders, hoods and other big pieces go this way.</li>
           <li><strong>Warehouse packing fee:</strong> {usd(GS_PACKING_FEE_USD)} per order with parts from the warehouse.</li>
-          <li><strong>Merch:</strong> {usd(PRINTFUL_SHIPPING_USD)} for printed shirts and hats, or {usd(MERCH_MAILER_USD)} for small merch on its own. Small merch ships free with parts.</li>
+          <li><strong>Merch:</strong> {usd(PRINTFUL_SHIPPING_USD)} for printed shirts and hats, or {usd(MERCH_MAILER_USD)} for small merch on its own. Small merch ships free with parts. Outside the US: {usd(INTL_PRINTFUL_USD)} for printed merch, or {usd(INTL_MAILER_USD)} for small merch.</li>
           <li><strong>Complete bodies:</strong> quoted for your address before you pay anything.</li>
         </ul>
         <p>Your cart shows the exact shipping before you check out.</p>

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { AdminPart } from '@/lib/admin-catalog';
-import { CARD_FEE, MIN_MARGIN, floorPrice, marginOf, offRetail, pct, usd } from '@/lib/margins';
+import { CARD_FEE, MARKUP, MIN_MARGIN, SHELL_OFF_RETAIL, marginOf, offRetail, pct, rulePrice, usd } from '@/lib/margins';
 import Fresh from './Fresh';
 
 async function send(body: Record<string, unknown>): Promise<AdminPart> {
@@ -31,7 +31,7 @@ export default function PartEditor({ part, onChange }: { part: AdminPart; onChan
 
   const m = marginOf(p.price, p.cost);
   const off = offRetail(p.price, p.gsRetail);
-  const floor = p.cost != null ? floorPrice(p.cost) : null;
+  const rule = rulePrice(p.cost, p.gsRetail, p.shell);
   const draftNum = Number(draft);
   const draftOk = draft !== '' && Number.isFinite(draftNum) && draftNum > 0;
   const preview = draftOk ? marginOf(draftNum, p.cost) : null;
@@ -69,7 +69,7 @@ export default function PartEditor({ part, onChange }: { part: AdminPart; onChan
           note={m ? `${pct(m.pct)} after ${pct(CARD_FEE, 0)} card fee` : 'No cost on file'}
           tone={m ? (m.pct < MIN_MARGIN - 0.0005 ? 'bad' : 'good') : undefined}
         />
-        <Stat label={`Floor (${pct(MIN_MARGIN, 0)} margin)`} value={usd(floor)} note="Lowest price pricing.js allows" />
+        <Stat label={p.shell ? `${pct(SHELL_OFF_RETAIL, 0)} under Golden Star` : `Cost + ${pct(MARKUP, 0)}`} value={usd(rule)} note={p.shell ? 'Body shell rule' : 'pricing.js rule'} />
         <Stat label="Ships" value={p.freight ? 'Freight' : 'Ground'} note={p.freight ? 'Truck freight, $275 per order' : 'Boxed, ground'} />
       </dl>
 
@@ -114,7 +114,7 @@ export default function PartEditor({ part, onChange }: { part: AdminPart; onChan
         {changed && preview && (
           <p className={`text-base ${preview.pct < MIN_MARGIN ? 'text-matador font-bold' : ''}`}>
             At {usd(draftNum)}: margin {usd(preview.dollars)} ({pct(preview.pct)})
-            {preview.dollars < 0 ? ' — that’s a loss on every sale.' : preview.pct < MIN_MARGIN ? ` — under the ${pct(MIN_MARGIN, 0)} floor.` : ''}
+            {preview.dollars < 0 ? ' — that’s a loss on every sale.' : preview.pct < MIN_MARGIN ? ` — under ${pct(MIN_MARGIN, 0)}.` : ''}
             {p.gsRetail != null && draftNum > p.gsRetail + 0.005 ? ' Higher than Golden Star’s own price.' : ''}
           </p>
         )}

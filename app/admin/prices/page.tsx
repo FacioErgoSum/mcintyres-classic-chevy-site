@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { currentAdmin } from '@/lib/admin';
 import { adminSearchOther, adminTriFive } from '@/lib/admin-catalog';
-import { CARD_FEE, MIN_MARGIN, pct } from '@/lib/margins';
+import { CARD_FEE, MARKUP, SHELL_OFF_RETAIL, pct } from '@/lib/margins';
 import PriceTable from '@/components/admin/PriceTable';
 
 // Prices, costs, margins and how old the price and stock numbers are.
@@ -33,9 +33,8 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
           <summary className="cursor-pointer font-bold">How prices are set (golden-star-scraper/pricing.js)</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Cost is our Golden Star dealer price. Without one, it’s an estimate: 77% of retail on Tri-Five, 86% on other makes.</li>
-            <li>Tri-Five small parts (ground): Golden Star’s retail price, no discount, because each small order also pays GS’s $10 packing fee.</li>
-            <li>Tri-Five big panels (freight): 10% under Golden Star, but never under a {pct(MIN_MARGIN, 0)} margin.</li>
-            <li>Other makes: Golden Star’s retail. Never more than Golden Star charges. Prices end in .95.</li>
+            <li>Every part: cost + {pct(MARKUP, 0)}. Complete body shells: {pct(SHELL_OFF_RETAIL, 0)} under Golden Star’s price.</li>
+            <li>Never more than Golden Star charges. Prices end in .95.</li>
           </ul>
           <p className="mt-2">
             Refresh stock (about an hour): <code>npm run stock</code>. Refresh Golden Star prices: <code>npm run scrape</code>, then{' '}

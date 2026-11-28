@@ -6,6 +6,7 @@ import { AREAS } from '@/lib/areas';
 import ART from '@/lib/planner-art.json';
 import { currentSlides } from '@/lib/slides';
 import { allParts, money } from '@/lib/catalog';
+import AdminCost from '@/components/admin/AdminCost';
 
 export const revalidate = 600;
 
@@ -69,6 +70,7 @@ export default async function Home() {
                   </span>
                   <span className="font-bold leading-snug underline decoration-brand underline-offset-4">{p.name}</span>
                   <span className="mt-auto text-lg font-bold">{money(p.price)}</span>
+                  <AdminCost handle={p.handle} price={p.price} />
                 </Link>
               </li>
             ))}

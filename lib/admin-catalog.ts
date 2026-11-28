@@ -2,6 +2,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase/server';
 import { needsFreight } from './shipping';
 import { shortYears } from './years';
+import { isQuoteOnly } from './catalog';
 
 // Admin-only reads and writes of the products table, with the secret key.
 // Never import this from a page a customer can see without checking currentAdmin() first.
@@ -18,6 +19,7 @@ export type AdminPart = {
   gsRetail: number | null; // Golden Star's public price when last scraped
   locked: boolean; // hand-set price: `npm run upload` leaves it alone
   freight: boolean;
+  shell: boolean; // complete body shell: cost + 5% instead of 15%
   scrapedAt: string | null; // when Golden Star's price was last read
   updatedAt: string | null; // when the row was last changed (upload or edit)
   stock: { status: string | null; qty: number | null; text: string | null; checkedAt: string | null };
@@ -42,10 +44,11 @@ type Row = {
   stock_qty: number | null;
   stock_text: string | null;
   stock_checked_at: string | null;
+  product_categories?: { category_path: string }[];
 };
 
 const COLUMNS =
-  'handle, supplier_id, part_number, title, plain_name, description, vehicle_line, is_published, retail_price, supplier_retail_price, cost, price_locked, scraped_at, updated_at, stock_status, stock_qty, stock_text, stock_checked_at';
+  'handle, supplier_id, part_number, title, plain_name, description, vehicle_line, is_published, retail_price, supplier_retail_price, cost, price_locked, scraped_at, updated_at, stock_status, stock_qty, stock_text, stock_checked_at, product_categories(category_path)';
 
 const num = (v: unknown) => (v == null || v === '' ? null : Number(v));
 
@@ -63,6 +66,7 @@ function toAdmin(r: Row): AdminPart {
     gsRetail: num(r.supplier_retail_price),
     locked: !!r.price_locked,
     freight: r.supplier_id === 'mcintyre' ? false : needsFreight(r.title, price ?? 0, r.description),
+    shell: isQuoteOnly(r.title, (r.product_categories || []).map((c) => c.category_path)),
     scrapedAt: r.scraped_at,
     updatedAt: r.updated_at,
     stock: { status: r.stock_status, qty: r.stock_qty, text: r.stock_text, checkedAt: r.stock_checked_at },
@@ -145,4 +149,17 @@ export async function setStock(handle: string, qty: number) {
     })
     .eq('handle', handle);
   if (error) throw new Error(`Supabase: ${error.message}`);
+}
+
+/** Cost and current price for a batch of parts, for the fine print in part lists. */
+export async function adminCosts(handles: string[]): Promise<Record<string, { cost: number | null; price: number | null }>> {
+  const out: Record<string, { cost: number | null; price: number | null }> = {};
+  for (let i = 0; i < handles.length; i += 200) {
+    const { data, error } = await db().from('products').select('handle, cost, retail_price').in('handle', handles.slice(i, i + 200));
+    if (error) throw new Error(`Supabase: ${error.message}`);
+    for (const r of (data || []) as { handle: string; cost: number | null; retail_price: number | null }[]) {
+      out[r.handle] = { cost: num(r.cost), price: num(r.retail_price) };
+    }
+  }
+  return out;
 }

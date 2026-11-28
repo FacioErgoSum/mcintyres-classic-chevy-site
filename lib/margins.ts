@@ -1,8 +1,20 @@
 // Margin and freshness math for the admin views. Safe in the browser.
-// CARD_FEE and MIN_MARGIN match golden-star-scraper/pricing.js: keep them the same.
+// CARD_FEE, MARKUP and SHELL_OFF_RETAIL match golden-star-scraper/pricing.js: keep them the same.
 
 export const CARD_FEE = 0.03; // Stripe's cut of the selling price (roughly)
-export const MIN_MARGIN = 0.12; // pricing.js never prices below this, after card fees
+export const MARKUP = 0.15; // pricing.js: our price = cost + 15%
+export const SHELL_OFF_RETAIL = 0.05; // complete body shells: 5% under Golden Star's price
+// A 15% markup keeps about 10% after card fees; flag anything under that.
+export const MIN_MARGIN = 0.1;
+
+const endIn95 = (n: number) => Math.max(0.95, Math.ceil(n) - 0.05);
+/** The price pricing.js would set: cost + 15% (shells: 5% under Golden Star), ending in .95, never above Golden Star. */
+export function rulePrice(cost: number | null, gsRetail: number | null, shell: boolean): number | null {
+  if (shell) return gsRetail == null ? null : Math.min(gsRetail, endIn95(gsRetail * (1 - SHELL_OFF_RETAIL)));
+  if (cost == null) return null;
+  const p = endIn95(cost * (1 + MARKUP));
+  return gsRetail != null && p > gsRetail ? gsRetail : p;
+}
 
 export type Margin = { dollars: number; pct: number };
 
@@ -12,9 +24,6 @@ export function marginOf(price: number | null | undefined, cost: number | null |
   const dollars = price * (1 - CARD_FEE) - cost;
   return { dollars, pct: dollars / price };
 }
-
-/** The lowest price that still keeps MIN_MARGIN. */
-export const floorPrice = (cost: number) => cost / (1 - CARD_FEE - MIN_MARGIN);
 
 /** How far under Golden Star's retail we sell (0.1 = 10% under). */
 export function offRetail(price: number | null | undefined, retail: number | null | undefined): number | null {

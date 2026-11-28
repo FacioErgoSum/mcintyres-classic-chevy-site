@@ -6,6 +6,7 @@ import { getMerchLine, merchImageFor } from '@/lib/merch';
 import { currentUser } from '@/lib/supabase/server';
 import { stillForSale } from '@/lib/reserved';
 import { RETURN_DAYS } from '@/lib/policy';
+import { MERCH_COUNTRIES, type Region } from '@/lib/destinations';
 
 // Builds a Stripe Checkout page. Prices always come from the catalog on the
 // server, never from the browser.
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Checkout isn’t set up correctly: use the Stripe secret key (sk_test_…), not the publishable key.' }, { status: 503 });
   }
 
-  let body: { items?: { handle: string; qty: number }[] };
+  let body: { items?: { handle: string; qty: number }[]; destination?: { region?: Region; country?: string } };
   try {
     body = await req.json();
   } catch {
@@ -116,10 +117,24 @@ export async function POST(req: Request) {
     );
   }
 
+  // Where it's going (chosen in the cart). Parts: lower 48 + DC only, and the
+  // webhook refunds a parts order that still ends up with another address.
+  const hasParts = lines.some((l) => l.group === 'part');
+  const region: Region = body.destination?.region === 'intl' || body.destination?.region === 'us-other' ? body.destination.region : 'us48';
+  const country = region === 'intl' ? String(body.destination?.country || '').toUpperCase() : 'US';
+  if (hasParts && region !== 'us48') {
+    return NextResponse.json({ error: 'Parts and panels ship only to the 48 contiguous states and DC. Remove the parts to buy merch, or send us a message.' }, { status: 400 });
+  }
+  if (region === 'intl' && !MERCH_COUNTRIES.includes(country)) {
+    return NextResponse.json({ error: 'Choose the country your order is going to.' }, { status: 400 });
+  }
+  type Country = Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry;
+
   const ship = shippingForOrder({
     parts: lines.filter((l) => l.group === 'part').map((l) => ({ freight: l.freight, qty: l.qty, goldenStar: !!l.goldenStar })),
     mailerMerch: lines.filter((l) => l.group === 'mailer').length,
     printedMerch: lines.filter((l) => l.group === 'printed').length,
+    international: region === 'intl',
   });
   const stripe = new Stripe(key);
   // Signed-in customers get the order in their account; guests check out as before.
@@ -143,16 +158,18 @@ export async function POST(req: Request) {
           },
         },
       })),
-      shipping_address_collection: { allowed_countries: ['US'] },
+      // Stripe can't limit states, only countries: the cart and the webhook handle AK/HI/APO for parts.
+      shipping_address_collection: { allowed_countries: [country as Country] },
       shipping_options: [
         { shipping_rate_data: { display_name: ship.label.slice(0, 100), type: 'fixed_amount', fixed_amount: { amount: Math.round(ship.amount * 100), currency: 'usd' } } },
       ],
       phone_number_collection: { enabled: true }, // freight carriers call before delivery
       custom_text: {
+        ...(hasParts ? { shipping_address: { message: 'Parts ship only to the 48 contiguous states and DC (no Alaska, Hawaii or APO/FPO). Orders to other addresses are refunded.' } } : {}),
         submit: { message: `Freight: please check every box before you sign for it. Returns within ${RETURN_DAYS} days of ordering. Full policy: ${site}/shipping-returns` },
       },
       ...(process.env.STRIPE_TAX === 'on' ? { automatic_tax: { enabled: true } } : {}),
-      metadata: { shipping: ship.lines.map((s) => `${s.label} $${s.amount}`).join(', ') },
+      metadata: { shipping: ship.lines.map((s) => `${s.label} $${s.amount}`).join(', '), destination: region === 'intl' ? country : region },
       success_url: `${site}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/checkout/cancelled`,
     });

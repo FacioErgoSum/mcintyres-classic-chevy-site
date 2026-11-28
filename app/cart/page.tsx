@@ -6,6 +6,7 @@ import { shippingForOrder } from '@/lib/shipping';
 import Img from '@/components/Img';
 import CartSuggestions from '@/components/CartSuggestions';
 import type { CartCheck } from '@/app/api/cart-check/route';
+import { MERCH_COUNTRIES, countryName, type Region } from '@/lib/destinations';
 
 const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
 
@@ -14,6 +15,9 @@ export default function CartPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fresh, setFresh] = useState<Record<string, CartCheck>>({});
+  // Where the order is going. Parts: lower 48 + DC only. Merch: anywhere.
+  const [region, setRegion] = useState<Region>('us48');
+  const [country, setCountry] = useState('');
 
   // The cart is saved in the browser; check today's prices and shipping with the store.
   const key = saved.map((l) => l.handle).sort().join(',');
@@ -33,7 +37,11 @@ export default function CartPage() {
   // Parts with no stock limit (McIntyre Made) have a large maxQty; out of stock is 0.
   const outOfStock = lines.filter((l) => !isMerch(l) && l.maxQty === 0);
   const overLimit = lines.filter((l) => !isMerch(l) && l.maxQty != null && l.maxQty > 0 && l.qty > l.maxQty);
+  const hasParts = lines.some((l) => !isMerch(l));
+  const blockedParts = hasParts && region !== 'us48';
+  const needsCountry = region === 'intl' && !country;
   const ship = shippingForOrder({
+    international: region === 'intl',
     parts: lines.filter((l) => !isMerch(l)).map((l) => ({ freight: l.freight, qty: l.qty, goldenStar: fresh[l.handle]?.goldenStar ?? !l.handle.startsWith('mcintyre-') })),
     mailerMerch: lines.filter((l) => isMerch(l) && l.kind !== 'printed').length,
     printedMerch: lines.filter((l) => isMerch(l) && l.kind === 'printed').length,
@@ -46,7 +54,7 @@ export default function CartPage() {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: lines.map((l) => ({ handle: l.handle, qty: l.qty })) }),
+        body: JSON.stringify({ items: lines.map((l) => ({ handle: l.handle, qty: l.qty })), destination: { region, country: region === 'intl' ? country : undefined } }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || 'Checkout is not available right now.');
@@ -99,6 +107,43 @@ export default function CartPage() {
 
       <CartSuggestions handles={lines.filter((l) => !isMerch(l)).map((l) => l.handle)} />
 
+      <fieldset className="space-y-3 rounded-xl border-[3px] border-onyx/15 p-4 max-w-xl">
+        <legend className="px-2 text-xl font-bold">Where is it going?</legend>
+        {([
+          ['us48', 'The 48 contiguous states or Washington, DC'],
+          ['us-other', 'Alaska, Hawaii or a military address (APO/FPO)'],
+          ['intl', 'Another country'],
+        ] as [Region, string][]).map(([value, label]) => (
+          <label key={value} className="flex items-center gap-3 text-lg">
+            <input type="radio" name="region" value={value} checked={region === value} onChange={() => setRegion(value)} className="h-6 w-6 accent-brand" />
+            {label}
+          </label>
+        ))}
+        {region === 'intl' && (
+          <label className="block space-y-1 text-lg">
+            <span className="font-bold">Country</span>
+            <select value={country} onChange={(e) => setCountry(e.target.value)} className="block w-full rounded-lg border-[3px] border-onyx bg-white px-3 py-2 text-lg">
+              <option value="">Choose a country</option>
+              {MERCH_COUNTRIES.map((c) => [c, countryName(c)] as const)
+                .sort((a, b) => a[1].localeCompare(b[1]))
+                .map(([c, name]) => <option key={c} value={c}>{name}</option>)}
+            </select>
+          </label>
+        )}
+        {hasParts ? (
+          <p className="text-base text-onyx/80">Parts and panels ship only to the 48 contiguous states and DC.</p>
+        ) : (
+          <p className="text-base text-onyx/80">Merch ships anywhere. Outside the US, shipping costs more.</p>
+        )}
+      </fieldset>
+
+      {blockedParts && (
+        <div role="alert" className="rounded-lg bg-matador/10 border-[3px] border-matador p-4 text-lg space-y-1 max-w-xl">
+          <p className="font-bold">We can’t ship parts there.</p>
+          <p>Parts and panels only go to the 48 contiguous states and Washington, DC. Remove the parts to buy merch, or <Link href="/ask">send us a message</Link> and we’ll see what we can do.</p>
+        </div>
+      )}
+
       <dl className="text-xl space-y-2 max-w-md">
         <div className="flex justify-between"><dt>Items</dt><dd>{money(subtotal)}</dd></div>
         {ship.lines.map((s) => (
@@ -118,7 +163,7 @@ export default function CartPage() {
           </ul>
         </div>
       )}
-      <button type="button" className="btn-buy text-xl sm:min-w-[18rem]" disabled={busy || outOfStock.length > 0 || overLimit.length > 0} onClick={checkout}>
+      <button type="button" className="btn-buy text-xl sm:min-w-[18rem]" disabled={busy || blockedParts || needsCountry || outOfStock.length > 0 || overLimit.length > 0} onClick={checkout}>
         {busy ? 'Opening secure checkout…' : 'Check out'}
       </button>
       <p className="text-lg">You’ll pay on a secure Stripe page. We order your parts as soon as payment goes through.</p>

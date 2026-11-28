@@ -35,13 +35,17 @@ export function needsFreight(title: string, price: number, description?: string 
 // - Printed merch (shirts, totes, posters) is printed and shipped by Printful.
 export const MERCH_MAILER_USD = 5; // small merch only, no parts in the order
 export const PRINTFUL_SHIPPING_USD = 6; // per order with printed merch; match Printful's real rate once set up
+// Merch outside the US (parts never ship there; see lib/destinations.ts).
+// ESTIMATES: check USPS First-Class Package International and Printful's international rates and adjust.
+export const INTL_MAILER_USD = 18; // small merch mailed from Scranton
+export const INTL_PRINTFUL_USD = 15; // per order with printed merch
 
 export type ShippingLine = { label: string; amount: number };
 // One part line in an order. goldenStar: ships from Golden Star (pays their packing fee).
 export type ShipPart = { freight: boolean; qty: number; goldenStar: boolean };
 
 // The whole order: parts, small merch from Scranton, printed merch.
-export function shippingForOrder(o: { parts: ShipPart[]; mailerMerch: number; printedMerch: number }) {
+export function shippingForOrder(o: { parts: ShipPart[]; mailerMerch: number; printedMerch: number; international?: boolean }) {
   const lines: ShippingLine[] = [];
   const count = o.parts.reduce((s, p) => s + Math.max(1, p.qty), 0);
   const freight = o.parts.some((p) => p.freight);
@@ -50,9 +54,14 @@ export function shippingForOrder(o: { parts: ShipPart[]; mailerMerch: number; pr
     if (count > 1 && !freight) lines.push({ label: `${count - 1} more ${count - 1 === 1 ? 'part' : 'parts'} × ${usd(EXTRA_PART_USD)}`, amount: (count - 1) * EXTRA_PART_USD });
     if (o.parts.some((p) => p.goldenStar)) lines.push({ label: 'Warehouse packing fee', amount: GS_PACKING_FEE_USD });
   } else if (o.mailerMerch > 0) {
-    lines.push({ label: 'Merch shipping', amount: MERCH_MAILER_USD });
+    lines.push(o.international ? { label: 'International merch shipping', amount: INTL_MAILER_USD } : { label: 'Merch shipping', amount: MERCH_MAILER_USD });
   }
-  if (o.printedMerch > 0) lines.push({ label: count || o.mailerMerch ? 'Printed merch shipping' : 'Merch shipping', amount: PRINTFUL_SHIPPING_USD });
+  if (o.printedMerch > 0)
+    lines.push(
+      o.international
+        ? { label: count || o.mailerMerch ? 'International printed merch shipping' : 'International merch shipping', amount: INTL_PRINTFUL_USD }
+        : { label: count || o.mailerMerch ? 'Printed merch shipping' : 'Merch shipping', amount: PRINTFUL_SHIPPING_USD },
+    );
   const amount = lines.reduce((s, l) => s + l.amount, 0);
   // Stripe shows one shipping line, so its name carries the breakdown.
   const label = lines.length > 1 ? lines.map((l) => `${l.label} ${usd(l.amount)}`).join(' + ') : lines[0]?.label || 'Shipping';
