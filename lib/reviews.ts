@@ -15,7 +15,10 @@ export type Review = {
   fit: Partial<Record<Year, BodyId[]>>;
   areas: AreaId[];
   notTriFive?: boolean; // doesn't fit a ’55–’57 car: kept out of the Tri-Five catalog
-  notes?: string; // anything Dad knows about the part
+  notes?: string; // anything Dad knows about the part (just for us)
+  siteNote?: string; // a fitment note shown to customers under “Fits”
+  /** Word fixes in the part's name and description, e.g. Bel Air → 150/210 (case doesn't matter). */
+  rename?: { from: string; to: string }[];
   by?: string;
   at: string; // when it was saved
   title: string; // the supplier's title at the time, in case it changes later
@@ -69,6 +72,8 @@ export function cleanReview(input: unknown, title: string): Review | string {
   if (r.notTriFive) out.notTriFive = true;
   const notes = (r.notes || '').trim().slice(0, 2000);
   if (notes) out.notes = notes;
+  const siteNote = (r.siteNote || '').trim().slice(0, 500);
+  if (siteNote) out.siteNote = siteNote;
   const by = (r.by || '').trim().slice(0, 40);
   if (by) out.by = by;
   return out;
@@ -78,6 +83,8 @@ export function cleanReview(input: unknown, title: string): Review | string {
 export function saveReview(handle: string, review: Review | null): Reviews {
   let all: Reviews = {};
   try { all = upgrade(JSON.parse(fs.readFileSync(REVIEW_FILE, 'utf8'))); } catch { /* first save */ }
+  // word fixes are made in the file, not on the review page: keep them
+  if (review && all[handle]?.rename && !review.rename) review = { ...review, rename: all[handle].rename };
   if (review) all[handle] = review;
   else delete all[handle];
   const sorted = Object.fromEntries(Object.keys(all).sort().map((k) => [k, all[k]]));

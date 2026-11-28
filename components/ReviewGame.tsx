@@ -9,7 +9,7 @@ import { bodiesForYear, describeFitment, fitmentByYear } from '@/lib/fitment';
 
 // fit: the years a part fits, each with its body styles ([] = all body styles that year)
 type Fit = { fit: Record<string, string[]>; areas: string[] };
-type Review = Fit & { status: 'approved' | 'corrected'; notTriFive?: boolean; notes?: string; by?: string; at: string; title: string };
+type Review = Fit & { status: 'approved' | 'corrected'; notTriFive?: boolean; notes?: string; siteNote?: string; by?: string; at: string; title: string };
 export type ReviewItem = {
   handle: string;
   title: string;
@@ -22,7 +22,7 @@ export type ReviewItem = {
   guess: Fit;
 };
 // cells: every year and body style it fits, as "1956:convertible"
-type Draft = { cells: string[]; areas: string[]; notTriFive: boolean; notes: string };
+type Draft = { cells: string[]; areas: string[]; notTriFive: boolean; notes: string; siteNote: string };
 type Filter = 'todo' | 'all' | 'approved' | 'corrected';
 
 const YEARS = [1955, 1956, 1957];
@@ -39,7 +39,7 @@ const fromCells = (cells: string[]) => {
 
 function draftFrom(item: ReviewItem, r?: Review): Draft {
   const f = r ?? item.guess;
-  return { cells: toCells(f.fit), areas: [...f.areas], notTriFive: !!r?.notTriFive, notes: r?.notes ?? '' };
+  return { cells: toCells(f.fit), areas: [...f.areas], notTriFive: !!r?.notTriFive, notes: r?.notes ?? '', siteNote: r?.siteNote ?? '' };
 }
 
 export default function ReviewGame({
@@ -108,7 +108,7 @@ export default function ReviewGame({
   const current: Draft | null = item ? draftFrom(item, review) : null;
   const changed = !!(draft && current) && (
     !same(draft.cells, current.cells) || !same(draft.areas, current.areas) ||
-    draft.notTriFive !== current.notTriFive || draft.notes.trim() !== current.notes.trim()
+    draft.notTriFive !== current.notTriFive || draft.notes.trim() !== current.notes.trim() || draft.siteNote.trim() !== current.siteNote.trim()
   );
   // changed from the title's guess (decides approved vs corrected)
   const guessCells = useMemo(() => (item ? toCells(item.guess.fit) : []), [item]);
@@ -131,7 +131,7 @@ export default function ReviewGame({
       const res = await fetch('/api/review', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ handle: item.handle, review: { fit: fromCells(draft.cells), areas: draft.areas, notTriFive: draft.notTriFive, notes: draft.notes, status, by } }),
+        body: JSON.stringify({ handle: item.handle, review: { fit: fromCells(draft.cells), areas: draft.areas, notTriFive: draft.notTriFive, notes: draft.notes, siteNote: draft.siteNote, status, by } }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not save');
@@ -308,6 +308,7 @@ export default function ReviewGame({
               <div className="text-sm font-bold uppercase tracking-wide text-onyx/60">{review ? 'The site uses Dad’s answer' : 'The site currently thinks'}</div>
               <div className="text-lg font-bold">{summary(current)}</div>
               {review?.notes && <div className="mt-1 text-sm">📝 {review.notes}</div>}
+              {review?.siteNote && <div className="mt-1 text-sm">💬 Customers see: {review.siteNote}</div>}
               {review && (!same(current.cells, guessCells) || !same(review.areas, item.guess.areas)) && (
                 <div className="mt-1 text-sm text-onyx/60">Guess from the title was: {summary(draftFrom(item))}</div>
               )}
@@ -386,9 +387,15 @@ export default function ReviewGame({
             </label>
 
             <label className="block space-y-1">
-              <span className="font-bold text-lg">Dad’s notes <span className="text-sm font-normal text-onyx/60">(anything worth knowing: fit issues, what else you need, what it’s called in the shop)</span></span>
+              <span className="font-bold text-lg">Dad’s notes <span className="text-sm font-normal text-onyx/60">(just for us: anything worth knowing: fit issues, what else you need, what it’s called in the shop)</span></span>
               <textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} rows={3}
                 className="w-full rounded-xl border-2 border-onyx/20 p-3 bg-white" placeholder="e.g. Fits ’55–’56 only; the ’57 bracket is different" />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="font-bold text-lg">Note for customers <span className="text-sm font-normal text-onyx/60">(shown on the part’s page under “Fits”)</span></span>
+              <textarea value={draft.siteNote} onChange={(e) => setDraft({ ...draft, siteNote: e.target.value })} rows={2}
+                className="w-full rounded-xl border-2 border-onyx/20 p-3 bg-white" placeholder="e.g. Must be modified to fit 4-door body styles." />
             </label>
 
             <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-ivory/95 backdrop-blur border-t border-onyx/10 flex flex-wrap items-center gap-3">

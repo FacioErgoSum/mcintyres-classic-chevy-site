@@ -97,6 +97,7 @@ export default async function PartPage({ params }: { params: P }) {
       <section className="space-y-3 rounded-xl border-[3px] border-brand p-5">
         <h2 className="text-xl">Fits</h2>
         <p className="text-xl">{part.triFive ? describeFitment(part.fitment) : `${lineName(part.line)}. Check the part name above for the exact years and models.`}</p>
+        {part.fitNote && <p className="text-lg rounded-lg bg-ivory p-3"><strong>Note from Dad:</strong> {part.fitNote}</p>}
         <p className="text-lg">Not sure it’s right for your car? <Link href={`/ask?part=${encodeURIComponent(part.handle)}`}>Send us a photo of your old part</Link> and we’ll check.</p>
       </section>
 

@@ -26,7 +26,8 @@
     "at": "2026-11-28T21:03:10.673Z",
     "title": "1955-1956 Chevrolet 2 & 4 Door Sedan Chassis Frame Assembly",
     "notes": "additional side mounts needed for 2 door hardtop.",
-    "by": "Dad"
+    "by": "Dad",
+    "siteNote": "Fits 2-door hardtops too, but additional side body mounts must be added."
   },
   "1955-1956-chevrolet-a-pillar-reinforcement-lh": {
     "status": "approved",
@@ -3328,17 +3329,9 @@
     "by": "Dad"
   },
   "1955-1957-chevy-convertible-2-door-hardtop-upper-paint-divider-set-stainless": {
-    "status": "approved",
+    "status": "corrected",
     "fit": {
-      "1955": [
-        "2-door-hardtop",
-        "convertible"
-      ],
       "1956": [
-        "2-door-hardtop",
-        "convertible"
-      ],
-      "1957": [
         "2-door-hardtop",
         "convertible"
       ]
@@ -9866,7 +9859,8 @@
     "at": "2026-11-28T22:02:41.585Z",
     "title": "1956-1957 Chevy Convertible Rear Seat Arm Rest Structure Set",
     "notes": "not exact for 55 but will fit",
-    "by": "Dad"
+    "by": "Dad",
+    "siteNote": "Not an exact match for a ’55, but it will fit."
   },
   "1956-1959-chevrolet-3100-door-handle-scuff-plate-pair": {
     "status": "corrected",
@@ -11032,7 +11026,8 @@
     "at": "2026-11-28T21:26:15.856Z",
     "title": "1957 Chevrolet 2 & 4 Door Sedan Chassis Frame Assembly",
     "notes": "2 additional mounts needed for 2 door hardtops",
-    "by": "Dad"
+    "by": "Dad",
+    "siteNote": "Fits 2-door hardtops too, but 2 additional body mounts must be added."
   },
   "1957-chevrolet-a-pillar-lh-w-cowl-side-panel-convertible": {
     "status": "approved",
@@ -12298,7 +12293,13 @@
     "at": "2026-11-28T20:47:18.148Z",
     "title": "1957 Chevy Bel Air Quarter Panel Top Fin Molding Top",
     "notes": "in the description...\nbelair should be changed to 150 / 210",
-    "by": "Dad"
+    "by": "Dad",
+    "rename": [
+      {
+        "from": "Bel Air",
+        "to": "150/210"
+      }
+    ]
   },
   "1957-chevy-belair-210-4-door-hardtop-center-post-mouldings-2-pcs-chrome": {
     "status": "approved",
@@ -12525,7 +12526,9 @@
     "fit": {
       "1957": []
     },
-    "areas": [],
+    "areas": [
+      "interior"
+    ],
     "at": "2026-11-28T22:09:44.208Z",
     "title": "1957 Chevy Fresh Air Duct",
     "by": "Dad"
@@ -13066,7 +13069,7 @@
     "by": "Dad"
   },
   "1957-chevy-quarter-panel-insert-w-out-emblems-pair": {
-    "status": "approved",
+    "status": "corrected",
     "fit": {
       "1957": []
     },
@@ -13077,7 +13080,8 @@
     "at": "2026-11-28T20:52:26.899Z",
     "title": "1957 Chevy Quarter Panel Insert w/Out Emblems Pair",
     "notes": "description should be modified to include \nThis item must be modified for 4 door body style",
-    "by": "Dad"
+    "by": "Dad",
+    "siteNote": "Must be modified to fit 4-door body styles."
   },
   "1957-chevy-quarter-vertical-top-fin-moulding-kit-w-bolt-on-insert-1-piece-style-lh": {
     "status": "approved",

@@ -31,6 +31,8 @@ export type Part = {
   stock: Stock; // Golden Star's stock and the most a customer can order
   /** Dad checked the fitment on /review: 'approved' (the guess was right) or 'corrected'. */
   reviewed?: Review['status'];
+  /** Dad's fitment note for customers, shown under “Fits”. */
+  fitNote?: string;
 };
 
 // Complete bodies ship by special truck freight that Golden Star quotes per order
@@ -270,8 +272,14 @@ function localAll(): Row[] {
 function applyReview(p: Part, r: Review | undefined): Part {
   if (!r) return p;
   const notTri = !!r.notTriFive;
+  const fix = (text: string) =>
+    (r.rename || []).reduce((t, w) => t.replace(new RegExp(w.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'), 'gi'), w.to), text);
   return {
     ...p,
+    name: fix(p.name),
+    description: fix(p.description),
+    facts: p.facts.map((f) => ({ ...f, value: fix(f.value) })),
+    ...(r.siteNote ? { fitNote: r.siteNote } : {}),
     fitment: reviewFitment(r),
     areas: notTri ? [] : r.areas,
     line: notTri ? (p.line === 'tri-five' ? 'other' : p.line) : 'tri-five',
