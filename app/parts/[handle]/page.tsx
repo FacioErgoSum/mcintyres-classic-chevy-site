@@ -4,7 +4,6 @@ import type { Metadata } from 'next';
 import { getPart, money, shareImage } from '@/lib/catalog';
 import { describeFitment } from '@/lib/fitment';
 import { lineName } from '@/lib/lines';
-import { EXTRA_PART_USD, FREIGHT_USD, GS_PACKING_FEE_USD, SMALL_PARCEL_USD } from '@/lib/shipping';
 import AddToCart from '@/components/AddToCart';
 import Gallery from '@/components/Gallery';
 import SaveToList from '@/components/account/SaveToList';
@@ -52,25 +51,7 @@ export default async function PartPage({ params }: { params: P }) {
         <p className="text-3xl font-bold">{money(part.price)}</p>
         {part.stock.status === 'in' && <p className="inline-block rounded-md bg-brand-light px-3 py-1 text-lg font-bold">In stock</p>}
         {part.stock.status === 'out' && <p className="inline-block rounded-md bg-onyx px-3 py-1 text-lg font-bold text-white">Out of stock</p>}
-        <dl className="text-lg space-y-1">
-          {part.quoteOnly ? (
-            <div>
-              <dt className="inline">Shipping: </dt>
-              <dd className="inline">truck freight, quoted for your address</dd>
-            </div>
-          ) : (
-            <div>
-              <dt className="inline">{part.freight ? 'Freight shipping' : 'Ground shipping'}: </dt>
-              <dd className="inline">{part.freight ? `${money(FREIGHT_USD)} per order, no matter how many parts` : `${money(SMALL_PARCEL_USD)} per order, plus ${money(EXTRA_PART_USD)} for each extra part`}</dd>
-            </div>
-          )}
-          {!part.mcintyreMade && !part.quoteOnly && (
-            <div>
-              <dt className="inline">Warehouse packing fee: </dt>
-              <dd className="inline">{money(GS_PACKING_FEE_USD)} per order</dd>
-            </div>
-          )}
-        </dl>
+        <p className="text-lg text-onyx/80">Excludes Shipping, Handling, and Tax</p>
       </div>
 
       <AdminPartPanel handle={part.handle} />

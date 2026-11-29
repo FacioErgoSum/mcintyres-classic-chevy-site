@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EXTRA_PART_USD, FREIGHT_USD, GS_PACKING_FEE_USD, MERCH_MAILER_USD, PRINTFUL_SHIPPING_USD, SMALL_PARCEL_USD, INTL_MAILER_USD, INTL_PRINTFUL_USD } from '@/lib/shipping';
+import { EXTRA_PART_USD, FREIGHT_ZONES, GROUND_FIRST_USD, HANDLING_USD, MERCH_MAILER_USD, INTL_MAILER_USD } from '@/lib/shipping';
 import { CONTACT_EMAIL, CONTACT_PHONE, DAMAGE_REPORT_HOURS, POLICY_UPDATED, RETURN_DAYS } from '@/lib/policy';
 
 export const metadata: Metadata = {
@@ -30,13 +30,20 @@ export default function ShippingReturns() {
       <section className="space-y-3">
         <h2>What shipping costs</h2>
         <ul className="list-disc pl-7 space-y-2">
-          <li><strong>Small parts by ground:</strong> {usd(SMALL_PARCEL_USD)} per order, plus {usd(EXTRA_PART_USD)} for each extra part.</li>
-          <li><strong>Large panels by truck freight:</strong> {usd(FREIGHT_USD)} per order, no matter how many parts. Floor pans, quarter panels, fenders, hoods and other big pieces go this way.</li>
-          <li><strong>Warehouse packing fee:</strong> {usd(GS_PACKING_FEE_USD)} per order with parts from the warehouse.</li>
-          <li><strong>Merch:</strong> {usd(PRINTFUL_SHIPPING_USD)} for printed shirts and hats, or {usd(MERCH_MAILER_USD)} for small merch on its own. Small merch ships free with parts. Outside the US: {usd(INTL_PRINTFUL_USD)} for printed merch, or {usd(INTL_MAILER_USD)} for small merch.</li>
+          <li><strong>Parts by ground:</strong> {usd(GROUND_FIRST_USD)} for the first part, plus {usd(EXTRA_PART_USD)} for each extra part, plus {usd(HANDLING_USD)} handling on parts from the warehouse.</li>
+          <li>
+            <strong>Large panels by truck freight:</strong> one flat price per order, no matter how many parts, set by the state it’s going to. Floor pans, quarter panels, fenders, hoods and other big pieces go this way.
+            <ul className="list-[circle] pl-7 mt-1 space-y-1">
+              {FREIGHT_ZONES.map((z) => (
+                <li key={z.zone}>Zone {z.zone}, {usd(z.usd)}: {z.states.join(', ')}</li>
+              ))}
+            </ul>
+          </li>
+          <li><strong>Printed shirts and hats:</strong> our print shop’s shipping rate for your address.</li>
+          <li><strong>Small merch:</strong> {usd(MERCH_MAILER_USD)} on its own, {usd(INTL_MAILER_USD)} outside the US, and free with parts.</li>
           <li><strong>Complete bodies:</strong> quoted for your address before you pay anything.</li>
         </ul>
-        <p>Your cart shows the exact shipping before you check out.</p>
+        <p>Checkout shows your exact shipping, handling and tax as soon as you enter your address, before you pay.</p>
       </section>
 
       <section className="space-y-3">

@@ -13,13 +13,15 @@
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.1.0",
     "@fontsource/yellowtail": "^5.1.0",
+    "@stripe/react-stripe-js": "7.1.0",
+    "@stripe/stripe-js": "10.4.0",
     "@supabase/ssr": "0.5.2",
     "@supabase/supabase-js": "2.45.4",
     "next": "^15.5.29",
     "react": "^19.2.9",
     "react-dom": "^19.2.9",
     "server-only": "^0.0.1",
-    "stripe": "17.5.0"
+    "stripe": "23.2.0"
   },
   "devDependencies": {
     "@types/node": "22.10.5",

@@ -4,7 +4,7 @@
 // no restocking fee, and the buyer ships back a part they ordered by mistake.
 // Ours can't be looser than theirs, because most returns go back to them.
 
-export const POLICY_UPDATED = 'November 26, 2026';
+export const POLICY_UPDATED = 'November 28, 2026';
 export const RETURN_DAYS = 30; // ask within this many days of placing the order
 export const DAMAGE_REPORT_HOURS = 48; // tell us about shipping damage within this long after delivery
 export const RESTOCKING_FEE = 'none'; // Golden Star doesn't charge one on returns within 30 days

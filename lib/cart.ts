@@ -47,6 +47,10 @@ export function addToCart(line: Omit<CartLine, 'qty'>, qty = 1): number {
 export function setQty(handle: string, qty: number) {
   write(read().map((l) => (l.handle === handle ? { ...l, qty } : l)).filter((l) => l.qty > 0));
 }
+/** The cart as saved right now (for code that runs once, like starting checkout). */
+export function cartLines(): CartLine[] {
+  return read();
+}
 export function clearCart() {
   write([]);
 }
