@@ -13,6 +13,7 @@ export type OrderLine = {
   handle?: string;
   partNumber?: string;
   freight?: boolean;
+  long?: boolean;
   printfulSyncVariantId?: number;
 };
 
@@ -59,6 +60,7 @@ export async function orderFromSession(stripe: Stripe, sessionId: string): Promi
       handle: m.handle || undefined,
       partNumber: m.part_number || undefined,
       freight: m.freight === 'yes',
+      long: m.long === 'yes',
       printfulSyncVariantId: m.printful_sync_variant_id ? Number(m.printful_sync_variant_id) : undefined,
     };
   });

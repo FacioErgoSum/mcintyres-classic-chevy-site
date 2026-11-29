@@ -96,6 +96,7 @@ export async function POST(req: Request) {
         stock: part.stock.status === 'in' ? String(part.stock.qty) : part.stock.status,
         part_number: part.partNumber ?? '',
         freight: part.freight ? 'yes' : 'no',
+        long: part.long ? 'yes' : 'no',
       },
       freight: part.freight,
       goldenStar: !part.mcintyreMade,

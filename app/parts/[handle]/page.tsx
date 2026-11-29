@@ -51,7 +51,7 @@ export default async function PartPage({ params }: { params: P }) {
         <p className="text-3xl font-bold">{money(part.price)}</p>
         {part.stock.status === 'in' && <p className="inline-block rounded-md bg-brand-light px-3 py-1 text-lg font-bold">In stock</p>}
         {part.stock.status === 'out' && <p className="inline-block rounded-md bg-onyx px-3 py-1 text-lg font-bold text-white">Out of stock</p>}
-        <p className="text-lg text-onyx/80">Excludes Shipping, Handling, and Tax</p>
+        <p className="text-lg text-onyx/80">Excludes Shipping and Tax</p>
       </div>
 
       <AdminPartPanel handle={part.handle} />

@@ -44,7 +44,7 @@ export default async function MerchItemPage({ params }: P) {
       >
         <div className="space-y-2">
           <p className="text-3xl font-bold">{money(m.price)}</p>
-          <p className="text-lg text-onyx/80">Excludes Shipping, Handling, and Tax</p>
+          <p className="text-lg text-onyx/80">Excludes Shipping and Tax</p>
         </div>
       </MerchShop>
       {m.description && (

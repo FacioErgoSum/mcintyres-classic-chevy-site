@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EXTRA_PART_USD, FREIGHT_ZONES, GROUND_FIRST_USD, HANDLING_USD, MERCH_MAILER_USD, INTL_MAILER_USD } from '@/lib/shipping';
+import { EXTRA_CRATE_USD, EXTRA_LONG_USD, EXTRA_PART_USD, FREIGHT_ZONES, GROUND_FIRST_USD, LONG_FIRST_USD, MERCH_MAILER_USD, INTL_MAILER_USD, PACKING_FEE_USD } from '@/lib/shipping';
 import { CONTACT_EMAIL, CONTACT_PHONE, DAMAGE_REPORT_HOURS, POLICY_UPDATED, RETURN_DAYS } from '@/lib/policy';
 
 export const metadata: Metadata = {
@@ -30,9 +30,10 @@ export default function ShippingReturns() {
       <section className="space-y-3">
         <h2>What shipping costs</h2>
         <ul className="list-disc pl-7 space-y-2">
-          <li><strong>Parts by ground:</strong> {usd(GROUND_FIRST_USD)} for the first part, plus {usd(EXTRA_PART_USD)} for each extra part, plus {usd(HANDLING_USD)} handling on parts from the warehouse.</li>
+          <li><strong>Parts by ground:</strong> {usd(GROUND_FIRST_USD)} for the first part, plus {usd(EXTRA_PART_USD)} for each extra part. Packing is included. Orders of only McIntyre Made parts are {usd(PACKING_FEE_USD)} less.</li>
+          <li><strong>Long parts by oversize ground:</strong> bumpers, complete grilles, long trim, running boards, door skins, tailgates and other long or bulky pieces go in an oversize box. {usd(LONG_FIRST_USD)} for the first long part, plus {usd(EXTRA_LONG_USD)} for each extra long part and {usd(EXTRA_PART_USD)} for each smaller part with it.</li>
           <li>
-            <strong>Large panels by truck freight:</strong> one flat price per order, no matter how many parts, set by the state it’s going to. Floor pans, quarter panels, fenders, hoods and other big pieces go this way.
+            <strong>Large panels by truck freight:</strong> one price per order, set by the state it’s going to. Floor pans, quarter panels, fenders, hoods and other big pieces go this way, and the rest of your order rides along free. Two or more big panels need a bigger crate, which adds {usd(EXTRA_CRATE_USD)} (and another {usd(EXTRA_CRATE_USD)} for every 4 big panels after that).
             <ul className="list-[circle] pl-7 mt-1 space-y-1">
               {FREIGHT_ZONES.map((z) => (
                 <li key={z.zone}>Zone {z.zone}, {usd(z.usd)}: {z.states.join(', ')}</li>
@@ -43,7 +44,7 @@ export default function ShippingReturns() {
           <li><strong>Small merch:</strong> {usd(MERCH_MAILER_USD)} on its own, {usd(INTL_MAILER_USD)} outside the US, and free with parts.</li>
           <li><strong>Complete bodies:</strong> quoted for your address before you pay anything.</li>
         </ul>
-        <p>Checkout shows your exact shipping, handling and tax as soon as you enter your address, before you pay.</p>
+        <p>Checkout shows your exact shipping and tax as soon as you enter your address, before you pay.</p>
       </section>
 
       <section className="space-y-3">
@@ -77,7 +78,7 @@ export default function ShippingReturns() {
           <li>The part has to be new and as it arrived: not welded, drilled, cut, painted, primed, undercoated or installed.</li>
           <li>There’s no restocking fee.</li>
           <li>If we sent the wrong part or it’s defective, we pay to ship it back and send the right one.</li>
-          <li>If you ordered the wrong part, you pay to ship it back, and the original shipping and packing fee aren’t refunded.</li>
+          <li>If you ordered the wrong part, you pay to ship it back, and the original shipping isn’t refunded.</li>
           <li>Printed shirts and hats are made for your order, so they can only be returned if they arrive damaged or wrong.</li>
           <li>Complete bodies can’t be returned once they’ve shipped.</li>
         </ul>

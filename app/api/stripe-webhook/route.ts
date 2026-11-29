@@ -66,7 +66,7 @@ export async function POST(req: Request) {
     const partLines = order.lines.filter((l) => l.kind === 'part');
     if (partLines.length) {
       const expected = shippingForOrder({
-        parts: partLines.map((l) => ({ freight: !!l.freight, qty: l.qty, goldenStar: l.supplier !== 'mcintyre' })),
+        parts: partLines.map((l) => ({ freight: !!l.freight, long: !!l.long, qty: l.qty, goldenStar: l.supplier !== 'mcintyre' })),
         mailerMerch: 0,
         printedMerch: 0,
         country: a.country,

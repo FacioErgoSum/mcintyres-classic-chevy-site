@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     if (session.status !== 'open') return NextResponse.json({ error: 'This checkout is already finished or expired. Go back to your cart to start again.' }, { status: 409 });
     const items = await stripe.checkout.sessions.listLineItems(id, { limit: 100, expand: ['data.price.product'] });
 
-    const parts: { freight: boolean; qty: number; goldenStar: boolean }[] = [];
+    const parts: { freight: boolean; long: boolean; qty: number; goldenStar: boolean }[] = [];
     const printed: { syncVariantId?: number; qty: number; unit: number }[] = [];
     let mailer = 0;
     for (const li of items.data) {
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       const qty = li.quantity ?? 1;
       if (m.kind === 'printed') printed.push({ syncVariantId: Number(m.printful_sync_variant_id) || undefined, qty, unit: (li.price?.unit_amount ?? 0) / 100 });
       else if (m.kind === 'mailer') mailer++;
-      else parts.push({ freight: m.freight === 'yes', qty, goldenStar: m.supplier !== 'mcintyre' });
+      else parts.push({ freight: m.freight === 'yes', long: m.long === 'yes', qty, goldenStar: m.supplier !== 'mcintyre' });
     }
 
     if (parts.length && !partsCanShipTo(country, a.state)) {

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { fitmentFromTitle, fits, type Fitment } from './fitment';
 import { areasFor, type AreaId } from './areas';
-import { needsFreight } from './shipping';
+import { shipClass } from './shipping';
 import { lineFromCategories } from './lines';
 import { shortYears } from './years';
 import { stockFor, type Stock } from './stock';
@@ -26,6 +26,8 @@ export type Part = {
   triFive: boolean;
   mcintyreMade: boolean;
   freight: boolean;
+  /** Ground part that goes in a long or bulky box (oversize ground shipping). */
+  long: boolean;
   /** Complete bodies: freight is quoted per order, so they can't be bought online. */
   quoteOnly: boolean;
   stock: Stock; // Golden Star's stock and the most a customer can order
@@ -193,10 +195,16 @@ function toPart(r: Row): Part | null {
     line,
     triFive,
     mcintyreMade: r.supplier_id === 'mcintyre',
-    freight: r.supplier_id === 'mcintyre' ? false : needsFreight(r.title, Number(r.retail_price), r.description),
+    ...shipFlags(r),
     quoteOnly: isQuoteOnly(r.title, cats),
     stock: stockFor(r.stock_status, r.stock_qty, r.supplier_id === 'mcintyre'),
   };
+}
+
+function shipFlags(r: Row): { freight: boolean; long: boolean } {
+  if (r.supplier_id === 'mcintyre') return { freight: false, long: false };
+  const c = shipClass(r.title, Number(r.retail_price), r.description);
+  return { freight: c === 'freight', long: c === 'long' };
 }
 
 function describe(r: Row): { description: string; facts: Part['facts'] } {

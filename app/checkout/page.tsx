@@ -149,7 +149,7 @@ function Pay() {
     }
   }
 
-  // Our shipping name reads "Ground shipping $25 + 2 more parts $6 + Handling $10".
+  // Our shipping name reads "Ground shipping" or, with merch, "Ground shipping $41 + Printed merch shipping $6".
   const shipParts = (c.shipping?.shippingOption.displayName || '').split(' + ').map((p) => p.match(/^(.*) (\$[\d.,]+)$/)).filter(Boolean) as RegExpMatchArray[];
   const ready = !!c.shipping && !quoting && !shipError && !stale;
 

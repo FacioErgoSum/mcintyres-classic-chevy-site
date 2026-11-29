@@ -79,7 +79,7 @@ export default function CartPage() {
       <dl className="text-xl space-y-2 max-w-md">
         <div className="flex justify-between font-bold text-2xl"><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
       </dl>
-      <p className="text-lg text-onyx/80">Excludes Shipping, Handling, and Tax. You’ll see them at checkout once you enter your address.</p>
+      <p className="text-lg text-onyx/80">Excludes Shipping and Tax. You’ll see them at checkout once you enter your address.</p>
       {hasParts && <p className="text-lg text-onyx/80">Parts and panels ship only to the 48 contiguous states and Washington, DC.</p>}
 
       {(outOfStock.length > 0 || overLimit.length > 0) && (

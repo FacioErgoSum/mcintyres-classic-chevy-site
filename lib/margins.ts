@@ -2,13 +2,13 @@
 // CARD_FEE, MARKUP and SHELL_OFF_RETAIL match golden-star-scraper/pricing.js: keep them the same.
 
 export const CARD_FEE = 0.03; // Stripe's cut of the selling price (roughly)
-export const MARKUP = 0.15; // pricing.js: our price = cost + 15%
+export const MARKUP = 0.18; // pricing.js: our price = cost + 18% (was 15% until Nov 29 2026)
 export const SHELL_OFF_RETAIL = 0.05; // complete body shells: 5% under Golden Star's price
-// A 15% markup keeps about 10% after card fees; flag anything under that.
+// An 18% markup keeps about 12% after card fees; flag anything under 10%.
 export const MIN_MARGIN = 0.1;
 
 const endIn95 = (n: number) => Math.max(0.95, Math.ceil(n) - 0.05);
-/** The price pricing.js would set: cost + 15% (shells: 5% under Golden Star), ending in .95, never above Golden Star. */
+/** The price pricing.js would set: cost + 18% (shells: 5% under Golden Star), ending in .95, never above Golden Star. */
 export function rulePrice(cost: number | null, gsRetail: number | null, shell: boolean): number | null {
   if (shell) return gsRetail == null ? null : Math.min(gsRetail, endIn95(gsRetail * (1 - SHELL_OFF_RETAIL)));
   if (cost == null) return null;
