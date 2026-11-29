@@ -42,6 +42,7 @@ export async function POST(req: Request) {
   forgetCachedParts();
   revalidatePath(`/parts/${handle}`);
   revalidatePath('/parts');
+  revalidatePath('/mcintyre-made');
   revalidatePath('/');
   return NextResponse.json({ part: await adminPart(handle) });
 }

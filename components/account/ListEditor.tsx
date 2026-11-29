@@ -8,7 +8,7 @@ import ListItems from './ListItems';
 import CarCard from './CarCard';
 import type { Car } from '@/lib/cars';
 
-type Props = { list: { id: string; name: string; shared: boolean; shareId: string; car: Car | null }; items: ListPart[] };
+type Props = { list: { id: string; name: string; shared: boolean; shareId: string; carShared: boolean; car: Car | null }; items: ListPart[] };
 
 export default function ListEditor({ list, items: initial }: Props) {
   const router = useRouter();
@@ -85,7 +85,7 @@ export default function ListEditor({ list, items: initial }: Props) {
         </div>
       )}
 
-      <CarCard listId={list.id} car={car} onChange={setCar} />
+      <CarCard listId={list.id} shareId={list.shareId} carShared={list.carShared} car={car} onChange={setCar} />
 
       <section className="space-y-3 rounded-xl border-[3px] border-brand p-5" aria-labelledby="share-h">
         <h2 id="share-h" className="text-xl">Share this list</h2>

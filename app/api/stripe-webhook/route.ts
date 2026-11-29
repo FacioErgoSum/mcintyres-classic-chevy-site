@@ -4,6 +4,7 @@ import { goldenStarCart, orderFromSession, sendToPrintful } from '@/lib/orders';
 import { orderEmail, sendOrderEmail } from '@/lib/order-email';
 import { saveOrder } from '@/lib/order-store';
 import { stillForSale } from '@/lib/reserved';
+import { shippingForOrder } from '@/lib/shipping';
 import { partsCanShipTo } from '@/lib/destinations';
 import { orderNumber } from '@/lib/order-email';
 
@@ -60,6 +61,21 @@ export async function POST(req: Request) {
     const stockWarnings = gsParts
       .filter((l) => left.has(l.handle!) && l.qty > left.get(l.handle!)!)
       .map((l) => `${l.name}${l.partNumber ? ` (${l.partNumber})` : ''}: ordered ${l.qty}, but only ${left.get(l.handle!)} looked available. Check Golden Star has them before ordering, and refund the customer in Stripe if not.`);
+    // Shipping is priced on our server from the address. If a checkout somehow got
+    // paid without it (or for less), say so before anything is ordered.
+    const partLines = order.lines.filter((l) => l.kind === 'part');
+    if (partLines.length) {
+      const expected = shippingForOrder({
+        parts: partLines.map((l) => ({ freight: !!l.freight, qty: l.qty, goldenStar: l.supplier !== 'mcintyre' })),
+        mailerMerch: 0,
+        printedMerch: 0,
+        country: a.country,
+        state: a.state,
+      });
+      if (!('error' in expected) && order.totals.shipping + 0.01 < expected.amount) {
+        stockWarnings.push(`Shipping: the customer paid $${order.totals.shipping.toFixed(2)}, but parts to ${a.state || a.country} should be at least $${expected.amount.toFixed(2)} (${expected.label}). Check before ordering.`);
+      }
+    }
     await saveOrder(order); // for the customer's account page; never blocks the email
     const [gs, printful] = await Promise.all([goldenStarCart(order), sendToPrintful(order)]);
     await sendOrderEmail(orderEmail(order, gs, printful, stockWarnings));

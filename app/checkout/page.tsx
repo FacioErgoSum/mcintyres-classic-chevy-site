@@ -81,11 +81,16 @@ function Pay() {
   const [email, setEmail] = useState('');
   const [shipError, setShipError] = useState('');
   const [quoting, setQuoting] = useState(false);
+  // True while the address on screen isn't the one shipping was priced for
+  // (being edited, or waiting to be priced). Paying then would charge the old
+  // shipping and ship to the old address, so the Pay button waits.
+  const [stale, setStale] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState('');
   const phone = useRef('');
   const lastAddress = useRef('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const seq = useRef(0); // only the newest address's answer counts
 
   if (state.type === 'loading') return <p className="text-lg">Opening secure checkout…</p>;
   if (state.type === 'error') return <p role="alert" className="rounded-lg bg-matador/10 border-[3px] border-matador p-4 text-lg max-w-xl">{state.error.message}</p>;
@@ -95,10 +100,16 @@ function Pay() {
   function onAddress(e: StripeAddressElementChangeEvent) {
     phone.current = e.value.phone || '';
     if (timer.current) clearTimeout(timer.current);
-    if (!e.complete) return;
+    const mine = ++seq.current;
     const shipping = { name: e.value.name, address: e.value.address };
     const key = JSON.stringify(shipping);
-    if (key === lastAddress.current) return;
+    if (key === lastAddress.current) {
+      setStale(false);
+      return setQuoting(false);
+    }
+    setStale(true);
+    if (!e.complete) return setQuoting(false);
+    setQuoting(true);
     timer.current = setTimeout(async () => {
       lastAddress.current = key;
       setShipError('');
@@ -111,11 +122,13 @@ function Pay() {
           return d;
         });
         if (r.type === 'error') throw new Error(r.error.message);
+        if (mine === seq.current) setStale(false);
       } catch (err) {
+        if (mine !== seq.current) return; // a newer address is already being priced
         lastAddress.current = '';
         setShipError(err instanceof Error ? err.message : 'We couldn’t work out shipping for that address.');
       }
-      setQuoting(false);
+      if (mine === seq.current) setQuoting(false);
     }, 500);
   }
 
@@ -138,7 +151,7 @@ function Pay() {
 
   // Our shipping name reads "Ground shipping $25 + 2 more parts $6 + Handling $10".
   const shipParts = (c.shipping?.shippingOption.displayName || '').split(' + ').map((p) => p.match(/^(.*) (\$[\d.,]+)$/)).filter(Boolean) as RegExpMatchArray[];
-  const ready = !!c.shipping && !quoting && !shipError;
+  const ready = !!c.shipping && !quoting && !shipError && !stale;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
@@ -154,14 +167,14 @@ function Pay() {
         </ul>
         <dl className="space-y-1 text-lg border-t-[3px] border-onyx/15 pt-3">
           <div className="flex justify-between gap-4"><dt>Subtotal</dt><dd>{c.total.subtotal.amount}</dd></div>
-          {c.shipping && !quoting ? (
+          {c.shipping && !quoting && !stale ? (
             shipParts.length > 1 ? (
               shipParts.map((m) => <div key={m[1]} className="flex justify-between gap-4"><dt>{m[1]}</dt><dd>{m[2]}</dd></div>)
             ) : (
               <div className="flex justify-between gap-4"><dt>{shipParts[0]?.[1] || c.shipping.shippingOption.displayName || 'Shipping'}</dt><dd>{c.total.shippingRate.amount}</dd></div>
             )
           ) : (
-            <div className="flex justify-between gap-4"><dt>Shipping and handling</dt><dd className="text-onyx/70">{quoting ? 'Working it out…' : 'Enter your address'}</dd></div>
+            <div className="flex justify-between gap-4"><dt>Shipping and handling</dt><dd className="text-onyx/70">{quoting ? 'Working it out…' : stale && c.shipping ? 'Finish your address' : 'Enter your address'}</dd></div>
           )}
           {taxOn && (
             <div className="flex justify-between gap-4"><dt>Tax</dt><dd>{c.tax.status === 'ready' ? c.total.taxExclusive.amount : <span className="text-onyx/70">After your address</span>}</dd></div>

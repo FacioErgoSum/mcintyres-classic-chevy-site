@@ -19,7 +19,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
   // Row level security only returns the signed-in customer's own list.
   const { data: list } = await sb
     .from('wishlists')
-    .select(`id, name, shared, share_id, ${CAR_COLUMNS}, wishlist_items(handle, qty, added_at)`)
+    .select(`id, name, shared, share_id, car_shared, ${CAR_COLUMNS}, wishlist_items(handle, qty, added_at)`)
     .eq('id', id)
     .maybeSingle();
   if (!list) notFound();
@@ -28,7 +28,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="space-y-6">
       <p><Link href="/account">Back to your account</Link></p>
-      <ListEditor list={{ id: list.id, name: list.name, shared: list.shared, shareId: list.share_id, car: carFromRow(list) }} items={await listParts(items)} />
+      <ListEditor list={{ id: list.id, name: list.name, shared: list.shared, shareId: list.share_id, carShared: !!list.car_shared, car: carFromRow(list) }} items={await listParts(items)} />
     </div>
   );
 }

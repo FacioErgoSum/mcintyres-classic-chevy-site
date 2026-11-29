@@ -288,34 +288,71 @@ function applyReview(p: Part, r: Review | undefined): Part {
   };
 }
 
-let cache: { at: number; parts: Part[] } | null = null;
-let reviewed: { from: Part[]; reviews: Reviews; parts: Part[] } | null = null;
+// The catalog is kept in memory for a while so pages load fast. Two things keep it
+// from going stale after an admin edit:
+// - It lives on globalThis: Next bundles every page and API route separately, so a
+//   plain module variable would be a separate copy in each, and clearing it in the
+//   admin save route wouldn't clear the one the category pages read.
+// - Every few seconds it asks Supabase when a product last changed, so other server
+//   instances (Netlify runs several) pick up the edit too.
+type CatalogCache = {
+  cache: { at: number; stamp: string | null; parts: Part[] } | null;
+  reviewed: { from: Part[]; reviews: Reviews; parts: Part[] } | null;
+  checkedAt: number;
+};
+const shared: CatalogCache = ((globalThis as unknown as { __mcintyresCatalog?: CatalogCache }).__mcintyresCatalog ??= {
+  cache: null,
+  reviewed: null,
+  checkedAt: 0,
+});
 const TTL_MS = 10 * 60 * 1000;
+const CHECK_MS = 5 * 1000;
 
 /** Drops this server's copy of the catalog, so an admin's price or stock edit shows on the next page load. */
 export function forgetCachedParts() {
-  cache = null;
-  reviewed = null;
+  shared.cache = null;
+  shared.reviewed = null;
+}
+
+/** When any product last changed (null when it can't be asked). */
+async function lastChange(): Promise<string | null> {
+  if (!URL || !KEY) return null;
+  try {
+    const { data, error } = await db().from('products').select('updated_at').order('updated_at', { ascending: false, nullsFirst: false }).limit(1);
+    if (error) return null;
+    return (data?.[0] as { updated_at?: string } | undefined)?.updated_at ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Every published Tri-Five part (the site's focus), with Dad's fitment answers. */
 export async function allParts(): Promise<Part[]> {
   const guessed = await allPartsAsGuessed();
   const reviews = loadReviews();
-  if (reviewed?.from === guessed && reviewed.reviews === reviews) return reviewed.parts;
+  const r = shared.reviewed;
+  if (r?.from === guessed && r.reviews === reviews) return r.parts;
   const parts = guessed.map((p) => applyReview(p, reviews[p.handle])).filter((p) => p.triFive);
-  reviewed = { from: guessed, reviews, parts };
+  shared.reviewed = { from: guessed, reviews, parts };
   return parts;
 }
 
 /** Every Tri-Five part with fitment as guessed from its title (before Dad's answers). For /review. */
 export async function allPartsAsGuessed(): Promise<Part[]> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.parts;
+  const c = shared.cache;
+  if (c && Date.now() - c.at < TTL_MS) {
+    if (Date.now() - shared.checkedAt < CHECK_MS) return c.parts;
+    shared.checkedAt = Date.now();
+    const stamp = await lastChange();
+    if (stamp === c.stamp) return c.parts;
+  }
+  const stamp = await lastChange();
   let parts: Part[];
   if (URL && KEY) parts = await triFiveFromSupabase();
   else if (LOCAL) parts = localAll().map(toPart).filter((p): p is Part => !!p && p.triFive);
   else throw new Error('No catalog: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env');
-  cache = { at: Date.now(), parts };
+  shared.cache = { at: Date.now(), stamp, parts };
+  shared.checkedAt = Date.now();
   return parts;
 }
 

@@ -146,6 +146,7 @@ export async function setStock(handle: string, qty: number) {
       stock_qty: n,
       stock_text: n > 0 ? `${n} in stock (set by hand)` : 'Out of stock (set by hand)',
       stock_checked_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(), // tells cached catalogs on other servers to reload
     })
     .eq('handle', handle);
   if (error) throw new Error(`Supabase: ${error.message}`);

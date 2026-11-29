@@ -10,14 +10,15 @@ export type Car = {
   engine: string | null;
   serial: string | null;
   nickname?: string | null;
+  photo?: string | null; // cover photo the owner uploaded (public address in Supabase storage)
 };
 
 /** Columns on the wishlists table. */
-export const CAR_COLUMNS = 'car_year, car_body, car_series, car_engine, car_serial, car_nickname';
-type Row = { car_year?: number | null; car_body?: string | null; car_series?: string | null; car_engine?: string | null; car_serial?: string | null; car_nickname?: string | null };
+export const CAR_COLUMNS = 'car_year, car_body, car_series, car_engine, car_serial, car_nickname, car_photo';
+type Row = { car_year?: number | null; car_body?: string | null; car_series?: string | null; car_engine?: string | null; car_serial?: string | null; car_nickname?: string | null; car_photo?: string | null };
 
 export const carFromRow = (r: Row): Car | null =>
-  r.car_year ? { year: r.car_year, body: r.car_body ?? null, series: r.car_series ?? null, engine: r.car_engine ?? null, serial: r.car_serial ?? null, nickname: r.car_nickname ?? null } : null;
+  r.car_year ? { year: r.car_year, body: r.car_body ?? null, series: r.car_series ?? null, engine: r.car_engine ?? null, serial: r.car_serial ?? null, nickname: r.car_nickname ?? null, photo: r.car_photo ?? null } : null;
 
 export const carToRow = (c: Car | null) => ({
   car_year: c?.year ?? null,
@@ -26,7 +27,11 @@ export const carToRow = (c: Car | null) => ({
   car_engine: c?.engine ?? null,
   car_serial: c?.serial ?? null,
   car_nickname: c?.nickname?.trim().slice(0, 40) || null,
+  car_photo: c?.photo || null,
 });
+
+/** The cover picture: the owner's photo, or a black-and-white silhouette of the year. */
+export const carCover = (c: Car) => c.photo || `/cars/silhouette-${c.year && c.year >= 1955 && c.year <= 1957 ? c.year : 1957}.webp`;
 
 /** "’56 Chevy 210 2-door hardtop" */
 export function carLabel(c: Car): string {

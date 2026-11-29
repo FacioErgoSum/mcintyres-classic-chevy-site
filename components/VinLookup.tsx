@@ -5,6 +5,7 @@ import { decodeVin, type VinResult } from '@/lib/vin';
 import { BODIES } from '@/lib/fitment';
 import { carName, carToRow, type Car } from '@/lib/cars';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { birthdayLong, carBirthday } from '@/lib/birthday';
 
 const bodyName = (id: string) => BODIES.find((b) => b.id === id)?.name ?? id;
 const yy = (y: number) => `’${String(y).slice(-2)}`;
@@ -14,6 +15,7 @@ const yy = (y: number) => `’${String(y).slice(-2)}`;
 export default function VinLookup() {
   const [value, setValue] = useState('');
   const [result, setResult] = useState<VinResult | null>(null);
+  const [looked, setLooked] = useState(''); // the number the result is for
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [nickname, setNickname] = useState('');
@@ -21,6 +23,7 @@ export default function VinLookup() {
   const [pickYear, setPickYear] = useState<number | null>(null);
   const lookUp = (v: string) => {
     setResult(decodeVin(v));
+    setLooked(v);
     setPickBody(null);
     setPickYear(null);
   };
@@ -80,6 +83,7 @@ export default function VinLookup() {
       {result?.kind === 'serial' && (
         <div role="status" className="space-y-4 rounded-lg bg-brand-light p-4">
           <p className="text-xl font-bold">{result.summary}</p>
+          <BirthdayLine serial={looked} />
           {result.bodies.length > 1 && (
             <>
               <p className="text-lg">The serial number doesn’t say the body style. Which one is it?</p>
@@ -132,6 +136,18 @@ export default function VinLookup() {
       )}
       {saveError && <p role="alert" className="text-lg text-matador">{saveError}</p>}
     </section>
+  );
+}
+
+// "Born Monday, October 29, 1956 · No. 15,299 at its plant" ('57s only).
+function BirthdayLine({ serial }: { serial: string }) {
+  const b = carBirthday(serial);
+  if (!b) return null;
+  return (
+    <p className="text-lg">
+      Born <strong>{birthdayLong(b.date)}</strong> · No. {b.number.toLocaleString('en-US')} at its plant
+      <span className="block text-base text-onyx/70">Estimated from the plant’s monthly serial records. Save the car to add its birthday to your calendar.</span>
+    </p>
   );
 }
 
