@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { allParts, shareImage, type Part } from '@/lib/catalog';
 import { siteUrl } from '@/lib/site';
 
@@ -22,6 +23,13 @@ function shippingLabelFor(p: Part): 'ground' | 'oversize' | 'freight' | 'mcintyr
   return 'ground';
 }
 
+// Google allows ids up to 50 characters. Long handles keep their start plus a
+// short hash of the whole handle, so each part's id never changes between fetches.
+function feedId(handle: string): string {
+  if (handle.length <= 50) return handle;
+  return `${handle.slice(0, 41).replace(/-+$/, '')}-${createHash('sha1').update(handle).digest('hex').slice(0, 8)}`;
+}
+
 function item(p: Part, site: string): string {
   const abs = (u: string) => (u.startsWith('/') ? `${site}${u}` : u);
   const main = shareImage(p);
@@ -30,7 +38,7 @@ function item(p: Part, site: string): string {
   const title = (p.mcintyreMade ? `${p.name} - McIntyre's` : p.title).slice(0, 150);
   const description = (p.description || p.name).slice(0, 5000);
   const tags = [
-    `<g:id>${esc(p.handle)}</g:id>`,
+    `<g:id>${esc(feedId(p.handle))}</g:id>`,
     `<g:title>${esc(title)}</g:title>`,
     `<g:description>${esc(description)}</g:description>`,
     `<g:link>${esc(`${site}/parts/${p.handle}`)}</g:link>`,
