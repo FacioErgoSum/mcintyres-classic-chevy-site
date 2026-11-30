@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState } from 'react';
 import type { AdminPart } from '@/lib/admin-catalog';
 import { MIN_MARGIN, ageDays, freshness, marginOf, offRetail, pct, usd } from '@/lib/margins';
 import Fresh from './Fresh';
+import { SHIP_NAME } from '@/lib/ship-names';
 import PartEditor from './PartEditor';
 
 type SortKey = 'name' | 'price' | 'cost' | 'margin' | 'marginPct' | 'off' | 'priceAge' | 'stockAge' | 'stock';
@@ -149,7 +150,7 @@ export default function PriceTable({ parts: initial }: { parts: AdminPart[] }) {
                         {p.name}
                       </button>
                       <div className="text-sm text-onyx/65">
-                        {p.partNumber || '—'} · {p.freight ? 'Freight' : 'Ground'}
+                        {p.partNumber || '—'} · {SHIP_NAME[p.ship]}
                         {p.supplier === 'mcintyre' && ' · McIntyre-Made'}
                         {p.locked && ' · 🔒 set by hand'}
                         {!p.published && ' · hidden'}

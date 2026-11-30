@@ -44,7 +44,7 @@ const BIG = /floor pan|trunk floor|cargo floor|quarter panel|hood|fender|door sh
 const SMALL = /bracket|patch|molding|moulding|clip|hinge|latch|gasket|retainer|emblem|script|bezel|handle|louver|splash|guard|bullet|insert|rod|plate|tool|hardware|cover|extension tube|support bar|filler neck|strap|nut|bolt/i;
 
 // Parts Golden Star sends by ground that still go in a long or bulky box.
-const NOT_LONG = /bracket|brace|bolt|screw|clip|nut\b|stud|spacer|shim|bumper guard|guards?\b|bullet|bumperette|filler|grommet|rubber|pad\b|cushion|seal|gasket|emblem|badge|script|insert|retainer|hinge|latch|striker|handle|knob|backing plate|end cap|cap\b|support|reinforcement|patch|section|speaker|vent|cowl|dash|garnish|joint|connector|weatherstrip|corner|cover|splash|extension (tube|panel|rear)|wheelhouse extension|cable|alignment|vee\b|sending unit|strap|short|inner (door|quarter)|gas tank door/i;
+const NOT_LONG = /bracket|brace|bolt|screw|clip|nut\b|stud|spacer|shim|bumper guard|guards?\b|bullet|bumperette|filler|grommet|rubber|pad\b|cushion|seal|gasket|emblem|badge|script|insert|retainer|hinge|latch|striker|handle|knob|backing plate|end cap|cap\b|support|reinforcement|patch|section|speaker|vent window|vent cover|air vent|cowl vent|cowl side|dash|garnish|joint|connector|weatherstrip|corner|cover|splash|extension (tube|panel|rear)|wheelhouse extension|cable|alignment|vee\b|sending unit|strap|short|inner (door|quarter)|gas tank door/i;
 const LONG = new RegExp(
   [
     'bumper', // one-piece bumpers and bumper sets
@@ -62,6 +62,32 @@ const LONG = new RegExp(
   'i',
 );
 const LONG_EXTRA = /quarter panel molding long|grille complete|complete grille/i;
+// Pieces as wide as the car (about 4-5 ft), checked before NOT_LONG because many
+// of their names say "support", "brace" or "filler".
+const WIDE = new RegExp(
+  [
+    'toe ?board,? (1|one) piece|complete toe ?board',
+    'dash panel|instrument panel',
+    '(lower |inner upper |upper )?cowl panel(?! side)',
+    'deck filler panel|package tray',
+    'radiator support(?! side)',
+    'front panel filler|bumper filler panel|grille to bumper filler',
+    'hood bar(?! extension)',
+    'header bow|cross bow',
+    'trunk floor crossmember|cross sill|rear cross rail',
+    'tail panel(?! brace)|tail pan$',
+    'bed front panel',
+    'roof (panel )?brace kit|roof rails|roof frame',
+    'drip rail',
+    'long (center )?floor (pan )?brace|floor (pan )?brace,? (center|front|rear) long|center floor pan brace',
+    'full length',
+    'a pillar w/ ?cowl side panel',
+    'wheel ?house extended width tub',
+    'seat back assembly',
+  ].join('|'),
+  'i',
+);
+const NOT_WIDE = /patch|section|bracket|bolt|clip|screw|corner|repair kit|hood bumper|rubber|insert|gusset|hold down|mounting|inner brace|center brace|cross bar|drip rail support|extension|top panel|center filler|to radiator support|(tail|cowl) panel,? (lh|rh)\b/i;
 
 // Golden Star labels every part in its description: "Available Shipping: Ground",
 // "Freight" or "Oversized Ground". Their label decides freight. Their "Ground"
@@ -74,7 +100,25 @@ export function shippingLabel(description: string | null | undefined): 'freight'
 
 export type ShipClass = 'freight' | 'long' | 'ground';
 
-const looksLong = (title: string) => LONG_EXTRA.test(title) || (LONG.test(title) && !NOT_LONG.test(title));
+// Checked by Dad (Nov 2026): these go in an oversize box whatever else their names say.
+const DAD_LONG = new RegExp(
+  [
+    'torsion rods?',
+    'seat bottom spring', // bench seat springs, not bucket seats
+    'seat back brace structure|arm rest structure',
+    'a[- ]?pill[ae]r repair kit',
+    'bed step(?! hanger)',
+    'windshield.*garnish',
+    'top mount assembly',
+    'seat track set$', // both sides together
+    'tail light assembly pair',
+  ].join('|'),
+  'i',
+);
+
+const looksLong = (title: string) =>
+  DAD_LONG.test(title) ||
+  LONG_EXTRA.test(title) || (WIDE.test(title) && !NOT_WIDE.test(title)) || (LONG.test(title) && !NOT_LONG.test(title));
 
 export function shipClass(title: string, price: number, description?: string | null): ShipClass {
   const label = shippingLabel(description);

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AdminPart } from '@/lib/admin-catalog';
 import { CARD_FEE, MARKUP, MIN_MARGIN, SHELL_OFF_RETAIL, marginOf, offRetail, pct, rulePrice, usd } from '@/lib/margins';
 import Fresh from './Fresh';
+import { SHIP_NAME, SHIP_NOTE } from '@/lib/ship-names';
 
 async function send(body: Record<string, unknown>): Promise<AdminPart> {
   const res = await fetch('/api/admin/price', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -70,7 +71,7 @@ export default function PartEditor({ part, onChange }: { part: AdminPart; onChan
           tone={m ? (m.pct < MIN_MARGIN - 0.0005 ? 'bad' : 'good') : undefined}
         />
         <Stat label={p.shell ? `${pct(SHELL_OFF_RETAIL, 0)} under Golden Star` : `Cost + ${pct(MARKUP, 0)}`} value={usd(rule)} note={p.shell ? 'Body shell rule' : 'pricing.js rule'} />
-        <Stat label="Ships" value={p.freight ? 'Freight' : 'Ground'} note={p.freight ? 'Truck freight, $275 per order' : 'Boxed, ground'} />
+        <Stat label="Ships" value={SHIP_NAME[p.ship]} note={SHIP_NOTE[p.ship]} />
       </dl>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-base">

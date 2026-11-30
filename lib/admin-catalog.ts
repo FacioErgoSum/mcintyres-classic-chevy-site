@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase/server';
-import { needsFreight } from './shipping';
+import { shipClass, type ShipClass } from './shipping';
 import { shortYears } from './years';
 import { isQuoteOnly } from './catalog';
 
@@ -19,6 +19,7 @@ export type AdminPart = {
   gsRetail: number | null; // Golden Star's public price when last scraped
   locked: boolean; // hand-set price: `npm run upload` leaves it alone
   freight: boolean;
+  ship: ShipClass; // freight, long (oversize ground) or ground
   shell: boolean; // complete body shell: cost + 5% instead of 15%
   scrapedAt: string | null; // when Golden Star's price was last read
   updatedAt: string | null; // when the row was last changed (upload or edit)
@@ -65,7 +66,10 @@ function toAdmin(r: Row): AdminPart {
     cost: num(r.cost),
     gsRetail: num(r.supplier_retail_price),
     locked: !!r.price_locked,
-    freight: r.supplier_id === 'mcintyre' ? false : needsFreight(r.title, price ?? 0, r.description),
+    ...(() => {
+      const ship: ShipClass = r.supplier_id === 'mcintyre' ? 'ground' : shipClass(r.title, price ?? 0, r.description);
+      return { ship, freight: ship === 'freight' };
+    })(),
     shell: isQuoteOnly(r.title, (r.product_categories || []).map((c) => c.category_path)),
     scrapedAt: r.scraped_at,
     updatedAt: r.updated_at,
