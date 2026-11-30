@@ -10,6 +10,7 @@ import SaveToList from '@/components/account/SaveToList';
 import BackLink from '@/components/BackLink';
 import ShareButtons from '@/components/ShareButtons';
 import AdminPartPanel from '@/components/admin/AdminPartPanel';
+import ProductJsonLd from '@/components/ProductJsonLd';
 import { siteUrl } from '@/lib/site';
 
 export const revalidate = 600;
@@ -36,6 +37,7 @@ export default async function PartPage({ params }: { params: P }) {
 
   return (
     <article className="space-y-8">
+      {!part.quoteOnly && <ProductJsonLd part={part} />}
       <p>
         <BackLink
           href={part.triFive ? '/parts' : `/other?line=${part.line}`}

@@ -69,7 +69,15 @@ export async function POST(req: Request) {
         },
       },
       shipping_options: [
-        { shipping_rate_data: { display_name: ship.label.slice(0, 100), type: 'fixed_amount', fixed_amount: { amount: Math.round(ship.amount * 100), currency: 'usd' } } },
+        {
+          shipping_rate_data: {
+            display_name: ship.label.slice(0, 100),
+            type: 'fixed_amount',
+            fixed_amount: { amount: Math.round(ship.amount * 100), currency: 'usd' },
+            // Some states (Kansas among them) tax shipping. Stripe Tax decides per state.
+            ...(process.env.STRIPE_TAX === 'on' ? { tax_behavior: 'exclusive' as const, tax_code: 'txcd_92010001' } : {}),
+          },
+        },
       ],
       metadata: { shipping: ship.lines.map((s) => `${s.label} $${s.amount}`).join(', ').slice(0, 500), printful_rate: printed.length ? (printedUsd == null ? 'flat fallback' : 'live') : '' },
     });

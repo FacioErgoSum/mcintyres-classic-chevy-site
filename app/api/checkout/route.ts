@@ -124,6 +124,11 @@ export async function POST(req: Request) {
   type Country = Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry;
   const countries = (hasParts ? ['US'] : ['US', ...MERCH_COUNTRIES.filter((c) => c !== 'US')]) as Country[];
 
+  // Sales tax: Stripe Tax works it out from the shipping address, but only in
+  // states registered under Tax > Registrations in the Stripe dashboard.
+  const taxOn = process.env.STRIPE_TAX === 'on';
+  if (!taxOn) console.warn('Checkout: STRIPE_TAX is not "on", so no sales tax is being charged.');
+
   const stripe = new Stripe(key);
   // Signed-in customers get the order in their account; guests check out as before.
   const user = await currentUser().catch(() => null);
@@ -138,6 +143,7 @@ export async function POST(req: Request) {
         price_data: {
           currency: 'usd',
           unit_amount: Math.round(l.price * 100),
+          ...(taxOn ? { tax_behavior: 'exclusive' as const } : {}),
           product_data: {
             name: l.name,
             description: l.description,
@@ -151,7 +157,7 @@ export async function POST(req: Request) {
       // Shipping is priced on our server from the address (freight zones, Printful).
       permissions: { update_shipping_details: 'server_only' },
       phone_number_collection: { enabled: true }, // freight carriers call before delivery
-      ...(process.env.STRIPE_TAX === 'on' ? { automatic_tax: { enabled: true } } : {}),
+      ...(taxOn ? { automatic_tax: { enabled: true } } : {}),
       return_url: `${site}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     });
   } catch (err) {
@@ -161,5 +167,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Checkout couldn’t start: ${msg}` }, { status: 502 });
   }
 
-  return NextResponse.json({ clientSecret: session.client_secret });
+  return NextResponse.json({ clientSecret: session.client_secret, tax: taxOn });
 }
