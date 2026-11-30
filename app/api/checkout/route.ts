@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { getPart } from '@/lib/catalog';
 import { getMerchLine, merchImageFor } from '@/lib/merch';
-import { currentUser } from '@/lib/supabase/server';
+import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { stillForSale } from '@/lib/reserved';
 import { MERCH_COUNTRIES } from '@/lib/destinations';
 
@@ -167,5 +167,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Checkout couldn’t start: ${msg}` }, { status: 502 });
   }
 
-  return NextResponse.json({ clientSecret: session.client_secret, tax: taxOn });
+  // Signed-in customers get the address from their last order filled in.
+  // (Every paid order already keeps its address in the orders table.)
+  let saved: { name: string; phone: string; address: Record<string, string> } | null = null;
+  if (user) {
+    try {
+      const { data } = await (await supabaseServer())
+        .from('orders')
+        .select('customer_name, phone, ship_to')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const a = data?.ship_to?.address;
+      if (a?.line1) {
+        saved = {
+          name: data!.ship_to.name || data!.customer_name || '',
+          phone: data!.phone || '',
+          address: { line1: a.line1, line2: a.line2 || '', city: a.city || '', state: a.state || '', postal_code: a.zip || '', country: a.country || 'US' },
+        };
+      }
+    } catch (e) {
+      console.error('Checkout: could not read the saved address:', e instanceof Error ? e.message : e);
+    }
+  }
+
+  return NextResponse.json({ clientSecret: session.client_secret, tax: taxOn, countries, saved });
 }
