@@ -5,8 +5,9 @@
 // Keep a cushion so we don't sell a part Golden Star runs out of between
 // stock checks: if Golden Star shows 10 in stock, sell at most 8 (Dad, Nov 2026).
 export const STOCK_BUFFER = 2;
-// Most of one part per order when stock isn't known (McIntyre Made, other makes).
-export const MAX_PER_ORDER = 50;
+// Most of one part per order, for every part: Golden Star shows at most "10+", which
+// is 8 after the cushion, so McIntyre Made and parts with no stock count get the same 8.
+export const MAX_PER_ORDER = 8;
 
 export type Stock = {
   status: 'in' | 'out' | 'unknown';

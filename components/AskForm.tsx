@@ -74,10 +74,11 @@ export default function AskForm({ years, bodies, partName, partHandle }: Props) 
 
   return (
     <form onSubmit={submit} className="space-y-6 max-w-xl">
-      {/* Spam traps: people never see or fill the first; bots that send the form instantly are caught by the second. */}
+      {/* Spam traps: people never see or fill the first; bots that send the form instantly are caught by the second.
+          The first has a made-up name, so browser autofill (which looks for names like "website" or "url") leaves it alone. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Leave this empty</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        <label htmlFor="mc-trap-7f">Leave this empty</label>
+        <input id="mc-trap-7f" name="mc_trap_7f" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" defaultValue="" />
       </div>
       <input type="hidden" name="started" value={startedAt} />
       {partHandle && (

@@ -17,7 +17,7 @@ export default function ListItems({ items, onQty, car = null }: { items: ListPar
   function addAll() {
     for (const i of buyable) {
       const p = i.part!;
-      addToCart({ handle: i.handle, name: p.name, price: p.price, images: p.images, freight: p.freight, maxQty: p.stock.status === 'in' ? p.stock.maxQty : undefined }, i.qty);
+      addToCart({ handle: i.handle, name: p.name, price: p.price, images: p.images, freight: p.freight, maxQty: p.stock.maxQty }, i.qty);
     }
     const skipped = items.length - buyable.length;
     setAdded(`Added ${buyable.length} ${buyable.length === 1 ? 'part' : 'parts'} to the cart.${skipped ? ` ${skipped} out of stock, no longer sold or quoted by hand, so left out.` : ''}`);

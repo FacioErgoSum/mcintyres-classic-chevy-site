@@ -29,10 +29,11 @@ export default function CartPage() {
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const isMerch = (l: (typeof lines)[number]) => l.handle.startsWith('merch:');
-  // Parts with no stock limit (McIntyre Made) have a large maxQty; out of stock is 0.
+  // maxQty: at most 8 of any part per order; out of stock is 0.
   const outOfStock = lines.filter((l) => !isMerch(l) && l.maxQty === 0);
   const overLimit = lines.filter((l) => !isMerch(l) && l.maxQty != null && l.maxQty > 0 && l.qty > l.maxQty);
   const hasParts = lines.some((l) => !isMerch(l));
+  const hasFreight = lines.some((l) => !isMerch(l) && l.freight);
 
   if (!lines.length) {
     return (
@@ -95,9 +96,13 @@ export default function CartPage() {
         Check out
       </button>
       <p className="text-lg">You’ll pay securely through Stripe. We order your parts as soon as payment goes through.</p>
-      <p className="text-lg">
-        Freight orders: please check every box before you sign for it. <Link href="/shipping-returns">Shipping and returns</Link>
-      </p>
+      {hasFreight ? (
+        <p className="text-lg">
+          Your order ships by truck freight: please check every box before you sign for it. <Link href="/shipping-returns">Shipping and returns</Link>
+        </p>
+      ) : (
+        <p className="text-lg"><Link href="/shipping-returns">Shipping and returns</Link></p>
+      )}
     </div>
   );
 }

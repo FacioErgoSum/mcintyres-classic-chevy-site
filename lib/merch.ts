@@ -47,9 +47,23 @@ type Row = {
   options: MerchOption[] | null;
 };
 
+// Names for the shop. Printful's product names ("Unisex 3/4 Raglan T-Shirt") say
+// what the blank is, not what's on it. Keyed by handle; anything not listed keeps
+// the name from the merch table.
+const MERCH_NAMES: Record<string, string> = {
+  'resurrection-restorations-1955-chevy': 'Resurrection Restorations ’55 Chevy Tee',
+  'resurrection-restorations-1956-chevy': 'Resurrection Restorations ’56 Chevy Tee',
+  'resurrection-restorations-1957-chevy': 'Resurrection Restorations ’57 Chevy Tee',
+  'unisex-3-4-raglan-t-shirt': 'Clover Logo Baseball Tee',
+  '12-cuffed-knit-beanie': 'McIntyre’s Script Beanie',
+  'coastal-washed-cap': 'McIntyre’s Script Washed Cap',
+  'mcintyres-logo': 'Clover Logo Dad Cap',
+  'mcintyres-logo-patch': 'McIntyre’s Script Patch',
+};
+
 const toItem = (r: Row): MerchItem => ({
   handle: r.handle,
-  name: r.name,
+  name: MERCH_NAMES[r.handle] || r.name,
   description: r.description || '',
   price: Number(r.price),
   images: r.images || [],

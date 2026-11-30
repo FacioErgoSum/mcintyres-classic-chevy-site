@@ -31,13 +31,16 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 export default async function Planner({ searchParams }: { searchParams: SP }) {
-  const { year, body, area } = await searchParams;
+  const sp = await searchParams;
 
   // Only ’55, ’56 and ’57 (or “any”), and only body styles and areas we know.
-  // Anything else from an old link or a typo goes back a step instead of a dead end.
-  if (year && year !== 'any' && !(YEARS as readonly number[]).includes(Number(year))) redirect('/planner');
-  if (body && body !== 'any' && (!BODIES.some((b) => b.id === body) || (body === '4-door-hardtop' && year === '1955'))) redirect(qs({ year }));
-  if (area && area !== 'all' && !AREAS.some((a) => a.id === area)) redirect(qs({ year, body }));
+  // Anything else from an old link or a typo shows the step before it instead of a dead end.
+  // (No redirect here: Netlify keeps the query on a redirect to a bare path, so
+  // ?year=1958 → /planner came back as /planner?year=1958 forever.)
+  const year = sp.year && (sp.year === 'any' || (YEARS as readonly number[]).includes(Number(sp.year))) ? sp.year : undefined;
+  const okBody = sp.body && (sp.body === 'any' || (BODIES.some((b) => b.id === sp.body) && !(sp.body === '4-door-hardtop' && year === '1955')));
+  const body = year && okBody ? sp.body : undefined;
+  const area = body && sp.area && (sp.area === 'all' || AREAS.some((a) => a.id === sp.area)) ? sp.area : undefined;
 
   if (!year) {
     if (YEARS.some((y) => art(`year-${y}`))) {
@@ -149,5 +152,7 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
     );
   }
 
-  redirect('/parts' + qs({ year: yearNum ? String(yearNum) : undefined, body: bodyId, area: area === 'all' ? undefined : area }));
+  // Always give the redirect a query of its own, or Netlify carries this page's query over.
+  const q = qs({ year: yearNum ? String(yearNum) : undefined, body: bodyId, area: area === 'all' ? undefined : area });
+  redirect('/parts' + (q === '?' ? '?all=1' : q));
 }

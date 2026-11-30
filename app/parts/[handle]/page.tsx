@@ -72,7 +72,7 @@ export default async function PartPage({ params }: { params: P }) {
       ) : (
         <AddToCart
           line={{ handle: part.handle, name: part.name, price: part.price, images: part.images[0] ? [part.images[0].thumb, part.images[0].original] : [], freight: part.freight }}
-          maxQty={part.stock.status === 'in' ? part.stock.maxQty : undefined}
+          maxQty={part.stock.maxQty}
         />
       )}
 

@@ -14,8 +14,8 @@
 import type { BodyId, Year } from './fitment';
 
 const SERIES: Record<string, { name: string; bodies: BodyId[] }> = {
-  A: { name: '150', bodies: ['2-door-sedan', '4-door-sedan', 'wagon'] },
-  B: { name: '210', bodies: ['2-door-sedan', '4-door-sedan', '2-door-hardtop', '4-door-hardtop', 'wagon'] },
+  A: { name: '150', bodies: ['2-door-sedan', '4-door-sedan', '2-door-wagon'] },
+  B: { name: '210', bodies: ['2-door-sedan', '4-door-sedan', '2-door-hardtop', '4-door-hardtop', '2-door-wagon', 'wagon'] },
   C: { name: 'Bel Air', bodies: ['2-door-sedan', '4-door-sedan', '2-door-hardtop', '4-door-hardtop', 'convertible', 'wagon', 'nomad'] },
   D: { name: 'Sedan Delivery', bodies: ['sedan-delivery'] },
 };
@@ -37,14 +37,14 @@ const PLANTS: Record<string, string> = {
 const STYLES: Record<string, { body: BodyId; name: string }> = {
   '1211': { body: '2-door-sedan', name: '150 2-door sedan' },
   '1219': { body: '4-door-sedan', name: '150 4-door sedan' },
-  '1263': { body: 'wagon', name: '150 2-door wagon (Handyman)' },
+  '1263': { body: '2-door-wagon', name: '150 2-door wagon (Handyman)' },
   '1271': { body: 'sedan-delivery', name: 'Sedan delivery' },
   '1011': { body: '2-door-sedan', name: '210 or Bel Air 2-door sedan' },
   '1019': { body: '4-door-sedan', name: '210 or Bel Air 4-door sedan' },
   '1037': { body: '2-door-hardtop', name: '210 or Bel Air 2-door hardtop' },
   '1039': { body: '4-door-hardtop', name: '210 or Bel Air 4-door hardtop' },
   '1062': { body: 'wagon', name: '210 or Bel Air 4-door wagon' },
-  '1063': { body: 'wagon', name: '210 2-door wagon (Handyman)' },
+  '1063': { body: '2-door-wagon', name: '210 2-door wagon (Handyman)' },
   '1064': { body: 'nomad', name: 'Bel Air Nomad' },
   '1067': { body: 'convertible', name: 'Bel Air convertible' },
 };

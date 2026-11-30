@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { shippingForOrder } from '@/lib/shipping';
-import { partsCanShipTo } from '@/lib/destinations';
+import { freightZone, shippingForOrder } from '@/lib/shipping';
+import { checkPartsAddress, partsCanShipTo } from '@/lib/destinations';
 import { printfulShippingUsd } from '@/lib/printful';
 
 // The checkout page calls this when the customer finishes typing their address.
@@ -47,11 +47,20 @@ export async function POST(req: Request) {
       else parts.push({ freight: m.freight === 'yes', long: m.long === 'yes', qty, goldenStar: m.supplier !== 'mcintyre' });
     }
 
-    if (parts.length && !partsCanShipTo(country, a.state)) {
-      return NextResponse.json({ error: 'Parts and panels ship only to the 48 contiguous states and Washington, DC (not Alaska, Hawaii, APO/FPO or US territories).' }, { status: 400 });
+    // Parts: the ZIP code decides where it's really going, so a wrong pick in the
+    // State box can't send a panel to Alaska at the Kansas freight price.
+    let zoneState = a.state;
+    if (parts.length) {
+      if (!partsCanShipTo(country, a.state)) {
+        return NextResponse.json({ error: 'Parts and panels ship only to the 48 contiguous states and Washington, DC (not Alaska, Hawaii, APO/FPO or US territories).' }, { status: 400 });
+      }
+      const where = checkPartsAddress(a.state, a.postal_code);
+      if ('error' in where) return NextResponse.json({ error: where.error }, { status: 400 });
+      // A ZIP code that crosses a state line: freight is priced for the dearer of the two.
+      zoneState = where.states.reduce((best, s) => ((freightZone(s)?.usd ?? 0) > (freightZone(best)?.usd ?? 0) ? s : best), where.states[0]);
     }
     const printedUsd = printed.length ? await printfulShippingUsd(printed, { country, state: a.state, city: a.city, zip: a.postal_code, line1: a.line1 }) : null;
-    const ship = shippingForOrder({ parts, mailerMerch: mailer, printedMerch: printed.length, printedUsd, country, state: a.state });
+    const ship = shippingForOrder({ parts, mailerMerch: mailer, printedMerch: printed.length, printedUsd, country, state: zoneState });
     if ('error' in ship) return NextResponse.json({ error: ship.error }, { status: 400 });
 
     await stripe.checkout.sessions.update(id, {

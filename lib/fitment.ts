@@ -7,22 +7,24 @@ export const YEARS = [1955, 1956, 1957] as const;
 export type Year = (typeof YEARS)[number];
 
 export const BODIES = [
-  { id: '2-door-sedan', name: '2-door sedan', note: '150, 210, Del Ray' },
+  { id: '2-door-sedan', name: '2-door sedan', note: '150, 210, Del Ray, Bel Air' },
   { id: '4-door-sedan', name: '4-door sedan', note: '150, 210, Bel Air' },
   { id: '2-door-hardtop', name: '2-door hardtop', note: 'Sport Coupe' },
   { id: '4-door-hardtop', name: '4-door hardtop', note: '1956 and 1957 only' },
   { id: 'convertible', name: 'Convertible', note: 'Bel Air' },
-  { id: 'wagon', name: 'Station wagon', note: 'Handyman, Townsman, Beauville' },
-  { id: 'nomad', name: 'Nomad', note: '2-door wagon' },
+  // 'wagon' is the 4-door wagon: it was the only wagon id before the 2-door wagon got its own (Nov 2026).
+  { id: '2-door-wagon', name: '2-door wagon', note: 'Handyman' },
+  { id: 'wagon', name: '4-door wagon', note: 'Townsman, Beauville' },
+  { id: 'nomad', name: 'Nomad', note: '2-door sport wagon' },
   { id: 'sedan-delivery', name: 'Sedan delivery', note: '' },
 ] as const;
 export type BodyId = (typeof BODIES)[number]['id'];
 
-const ALL_TWO_DOOR: BodyId[] = ['2-door-sedan', '2-door-hardtop', 'convertible', 'nomad', 'sedan-delivery', 'wagon'];
+const ALL_TWO_DOOR: BodyId[] = ['2-door-sedan', '2-door-hardtop', 'convertible', 'nomad', 'sedan-delivery', '2-door-wagon'];
 const ALL_FOUR_DOOR: BodyId[] = ['4-door-sedan', '4-door-hardtop', 'wagon'];
 // "Passenger car" / "non-wagon": everything with a trunk.
 const PASSENGER: BodyId[] = ['2-door-sedan', '4-door-sedan', '2-door-hardtop', '4-door-hardtop', 'convertible'];
-const CARGO: BodyId[] = ['wagon', 'nomad', 'sedan-delivery'];
+const CARGO: BodyId[] = ['2-door-wagon', 'wagon', 'nomad', 'sedan-delivery'];
 
 // Parts that only exist on a 2-door sedan. A 4-door sedan's quarter panel has the
 // rear door cut into it (no quarter window), and its doors are sold as front/rear,
@@ -87,7 +89,17 @@ function bodiesIn(text: string): BodyId[] {
 
   if (/nomad/.test(t)) out.add('nomad');
   if (/sedan delivery|\bdelivery\b|sd delv/.test(t)) out.add('sedan-delivery');
-  if (/wagon/.test(t)) out.add('wagon');
+  // "2 & 4 Door Wagon" or plain "Wagon": both. "2 Door Wagon" or "Handyman": the 2-door only.
+  if (/wagon|handyman/.test(t)) {
+    const w = t.replace(/nomad/g, ' ');
+    const twoW = /(2|two)\s*(dr|door)\s*(station\s*)?wagon|handyman/.test(w);
+    const fourW = /(4|four)\s*(dr|door)\s*(station\s*)?wagon|townsman|beauville/.test(w);
+    if (both.test(w) || (!twoW && !fourW && /wagon/.test(w))) { out.add('2-door-wagon'); out.add('wagon'); }
+    else {
+      if (twoW) out.add('2-door-wagon');
+      if (fourW) out.add('wagon');
+    }
+  }
   if (/conv(ertible)?\b/.test(t)) out.add('convertible');
 
   // hardtops
@@ -129,7 +141,7 @@ export function fitmentFromTitle(title: string): Fitment {
   let bodies = bodiesIn(cut >= 0 ? title.slice(0, cut) : title);
   if (cut >= 0) {
     const excluded = bodiesIn(title.slice(cut));
-    if (excluded.includes('wagon')) excluded.push('nomad'); // a Nomad takes wagon parts
+    if (excluded.includes('wagon') || excluded.includes('2-door-wagon')) excluded.push('nomad'); // a Nomad takes wagon parts
     if (!bodies.length) bodies = BODIES.map((b) => b.id).filter((b) => !excluded.includes(b));
     else bodies = bodies.filter((b) => !excluded.includes(b));
   }

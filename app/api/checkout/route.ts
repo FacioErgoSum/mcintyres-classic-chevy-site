@@ -191,5 +191,6 @@ export async function POST(req: Request) {
     }
   }
 
-  return NextResponse.json({ clientSecret: session.client_secret, tax: taxOn, countries, saved });
+  // parts: the page leaves Alaska and Hawaii out of the State list.
+  return NextResponse.json({ clientSecret: session.client_secret, tax: taxOn, countries, parts: hasParts, saved });
 }

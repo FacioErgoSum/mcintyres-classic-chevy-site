@@ -6,6 +6,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -14,6 +15,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -231,7 +233,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -239,7 +241,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -259,7 +261,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -267,7 +269,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -420,14 +422,14 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad"
       ],
       "1956": [
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad"
       ]
     },
@@ -734,12 +736,14 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -757,12 +761,14 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -780,12 +786,14 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -803,12 +811,14 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -824,11 +834,13 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -1088,14 +1100,17 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -1112,14 +1127,17 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -1269,16 +1287,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -1295,16 +1316,19 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -1490,12 +1514,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -1510,12 +1537,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -1530,12 +1560,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -1550,12 +1583,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -1618,6 +1654,7 @@
       "1955": [
         "2-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -1626,6 +1663,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -1634,6 +1672,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -1789,18 +1828,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -1838,18 +1880,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -1867,18 +1912,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -1896,18 +1944,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -2110,12 +2161,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -2130,12 +2184,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -2150,12 +2207,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -2170,12 +2230,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -2190,16 +2253,19 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -2219,7 +2285,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2227,7 +2293,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2235,7 +2301,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2255,7 +2321,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2263,7 +2329,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2271,7 +2337,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2291,7 +2357,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2299,7 +2365,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2307,7 +2373,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2327,7 +2393,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2335,7 +2401,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2343,7 +2409,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2362,7 +2428,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2370,7 +2436,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2378,7 +2444,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2634,7 +2700,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2642,7 +2708,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -2650,7 +2716,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2667,19 +2733,19 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -2716,17 +2782,17 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ]
     },
@@ -2742,17 +2808,17 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ]
     },
@@ -2768,17 +2834,17 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ]
     },
@@ -2795,17 +2861,17 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ]
     },
@@ -3094,12 +3160,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -3144,16 +3213,19 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -5419,6 +5491,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -5427,6 +5500,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -5435,6 +5509,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -5602,6 +5677,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -5611,6 +5687,7 @@
         "4-door-sedan",
         "2-door-hardtop",
         "4-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -5620,6 +5697,7 @@
         "4-door-sedan",
         "2-door-hardtop",
         "4-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -5986,12 +6064,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -6006,16 +6087,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6092,16 +6176,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6118,16 +6205,19 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6304,16 +6394,19 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6330,14 +6423,17 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -6353,16 +6449,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6379,16 +6478,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6405,16 +6507,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6431,16 +6536,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6457,16 +6565,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6483,16 +6594,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6509,16 +6623,19 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6535,14 +6652,17 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -6558,14 +6678,17 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -6581,14 +6704,17 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -6604,14 +6730,17 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad"
       ]
@@ -6827,17 +6956,17 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ]
     },
@@ -6853,17 +6982,17 @@
     "fit": {
       "1955": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
-        "wagon",
+        "2-door-wagon",
         "sedan-delivery"
       ]
     },
@@ -6926,6 +7055,7 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6933,6 +7063,7 @@
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6940,6 +7071,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6958,6 +7090,7 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6965,6 +7098,7 @@
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -6972,6 +7106,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -7142,6 +7277,7 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -7149,6 +7285,7 @@
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -7156,6 +7293,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -7198,18 +7336,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7227,18 +7368,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7256,18 +7400,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7285,18 +7432,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7314,18 +7464,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7343,18 +7496,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7372,18 +7528,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7401,18 +7560,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7430,18 +7592,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7459,18 +7624,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7488,18 +7656,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7517,18 +7688,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -7668,16 +7842,19 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -7694,12 +7871,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -7714,12 +7894,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -7734,12 +7917,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -7754,12 +7940,15 @@
     "status": "approved",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon"
       ],
       "1956": [
+        "2-door-wagon",
         "wagon"
       ],
       "1957": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -7890,18 +8079,21 @@
       "1955": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -8460,7 +8652,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -8479,7 +8671,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -8583,7 +8775,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -8602,7 +8794,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -8621,7 +8813,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -8640,7 +8832,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -9079,6 +9271,7 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -9282,6 +9475,7 @@
     "status": "corrected",
     "fit": {
       "1955": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -9548,7 +9742,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -9556,7 +9750,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -9575,7 +9769,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
@@ -9583,7 +9777,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -9916,6 +10110,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -9936,6 +10131,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -10137,7 +10333,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -10156,7 +10352,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -10175,7 +10371,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -10194,7 +10390,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -10865,6 +11061,7 @@
     "fit": {
       "1956": [],
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -10881,6 +11078,7 @@
     "status": "approved",
     "fit": {
       "1956": [
+        "2-door-wagon",
         "wagon"
       ]
     },
@@ -10895,6 +11093,7 @@
     "status": "corrected",
     "fit": {
       "1956": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -11014,6 +11213,7 @@
         "2-door-sedan",
         "4-door-sedan",
         "2-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -11377,6 +11577,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -11397,6 +11598,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -11417,6 +11619,7 @@
         "2-door-hardtop",
         "4-door-hardtop",
         "convertible",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -11652,6 +11855,7 @@
         "4-door-sedan",
         "2-door-hardtop",
         "4-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -11980,7 +12184,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -11999,7 +12203,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -12018,7 +12222,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -12037,7 +12241,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -12092,7 +12296,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -12111,7 +12315,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -12282,6 +12486,7 @@
         "4-door-sedan",
         "2-door-hardtop",
         "4-door-hardtop",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -12947,6 +13152,7 @@
     "status": "corrected",
     "fit": {
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -12963,6 +13169,7 @@
     "status": "corrected",
     "fit": {
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -13007,6 +13214,7 @@
     "status": "corrected",
     "fit": {
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -13307,6 +13515,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -13324,6 +13533,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -13341,6 +13551,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -13358,6 +13569,7 @@
       "1957": [
         "2-door-sedan",
         "4-door-sedan",
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -13397,6 +13609,7 @@
     "status": "approved",
     "fit": {
       "1957": [
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -13412,6 +13625,7 @@
     "status": "approved",
     "fit": {
       "1957": [
+        "2-door-wagon",
         "wagon",
         "sedan-delivery"
       ]
@@ -13427,6 +13641,7 @@
     "status": "corrected",
     "fit": {
       "1957": [
+        "2-door-wagon",
         "wagon",
         "nomad",
         "sedan-delivery"
@@ -13507,7 +13722,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -13526,7 +13741,7 @@
         "2-door-sedan",
         "2-door-hardtop",
         "convertible",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -13602,21 +13817,21 @@
       "1955": [
         "2-door-sedan",
         "2-door-hardtop",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "2-door-hardtop",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "2-door-hardtop",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -13626,7 +13841,13 @@
     ],
     "at": "2026-11-28T20:32:21.593Z",
     "title": "1955-1957 Chevy 2 Door Sedan/Wagon/Nomad/Sedan Delivery/Hardtop Lower Inner Quarter Patch, LH (Except Convertible)",
-    "by": "Dad"
+    "by": "Dad",
+    "rename": [
+      {
+        "from": "sedan, wagon,",
+        "to": "sedan, 2-door wagon,"
+      }
+    ]
   },
   "mcintyre-lower-inner-quarter-patch-rh": {
     "status": "approved",
@@ -13634,21 +13855,21 @@
       "1955": [
         "2-door-sedan",
         "2-door-hardtop",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1956": [
         "2-door-sedan",
         "2-door-hardtop",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ],
       "1957": [
         "2-door-sedan",
         "2-door-hardtop",
-        "wagon",
+        "2-door-wagon",
         "nomad",
         "sedan-delivery"
       ]
@@ -13658,6 +13879,12 @@
     ],
     "at": "2026-11-28T20:32:23.732Z",
     "title": "1955-1957 Chevy 2 Door Sedan/Wagon/Nomad/Sedan Delivery/Hardtop Lower Inner Quarter Patch, RH (Except Convertible)",
-    "by": "Dad"
+    "by": "Dad",
+    "rename": [
+      {
+        "from": "sedan, wagon,",
+        "to": "sedan, 2-door wagon,"
+      }
+    ]
   }
 }

@@ -8,14 +8,22 @@ import { lineFromCategories } from './lines';
 import { shortYears } from './years';
 import { stockFor, type Stock } from './stock';
 import { loadReviews, reviewFitment, type Review, type Reviews } from './reviews';
+import { matchesSearch, parseSearch, rankParts, suggestFrom, vocabularyOf } from './search';
+import { fixSpelling } from './spelling';
+import { retitle } from './retitle';
 
 export type Photo = { thumb: string; large: string; original: string };
 
 export type Part = {
   handle: string;
   partNumber: string | null;
-  name: string; // plain name when Dad has written one, otherwise the supplier title
+  name: string; // plain name when Dad has written one, otherwise the title (with ’55 years)
+  /** The supplier's title with spelling fixed and, after Dad's review, its body styles and years made to match his fitment. */
   title: string;
+  /** The supplier's title exactly as they wrote it (search still finds their wording). */
+  supplierTitle: string;
+  /** Other part numbers it's sold under, e.g. Golden Star's number for a part Dad makes. */
+  altPartNumbers?: string[];
   description: string;
   facts: { label: string; value: string }[]; // short spec lines such as Placement or Dimensions
   price: number;
@@ -182,12 +190,19 @@ function toPart(r: Row): Part | null {
   const cats = (r.product_categories || []).map((c) => c.category_path);
   const line = r.supplier_id === 'mcintyre' ? 'tri-five' : r.vehicle_line || lineFromCategories(cats, r.title);
   const triFive = line === 'tri-five';
+  // Customers see the title with the supplier's typos fixed; fitment, areas and
+  // shipping below still read the supplier's own title.
+  const title = fixSpelling(r.title);
+  const about = describe(r);
   return {
     handle: r.handle,
     partNumber: r.part_number,
-    name: shortYears(r.plain_name || r.title),
-    title: r.title,
-    ...describe(r),
+    name: shortYears(r.plain_name || title),
+    title,
+    supplierTitle: r.title,
+    ...(ALT_PART_NUMBERS[r.handle] ? { altPartNumbers: ALT_PART_NUMBERS[r.handle] } : {}),
+    description: fixSpelling(about.description),
+    facts: about.facts.map((f) => ({ ...f, value: fixSpelling(f.value) })),
     price: Number(r.retail_price),
     images,
     areas: triFive ? areasFor(cats, r.title) : [],
@@ -200,6 +215,13 @@ function toPart(r: Row): Part | null {
     stock: stockFor(r.stock_status, r.stock_qty, r.supplier_id === 'mcintyre'),
   };
 }
+
+// Part numbers a part is also known by. Golden Star resells Dad's patch panels under
+// their own numbers, so someone searching Golden Star's number finds ours.
+const ALT_PART_NUMBERS: Record<string, string[]> = {
+  'mcintyre-lower-inner-quarter-patch-lh': ['QP13-551LL'],
+  'mcintyre-lower-inner-quarter-patch-rh': ['QP13-551LR'],
+};
 
 function shipFlags(r: Row): { freight: boolean; long: boolean } {
   if (r.supplier_id === 'mcintyre') return { freight: false, long: false };
@@ -282,13 +304,19 @@ function applyReview(p: Part, r: Review | undefined): Part {
   const notTri = !!r.notTriFive;
   const fix = (text: string) =>
     (r.rename || []).reduce((t, w) => t.replace(new RegExp(w.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'), 'gi'), w.to), text);
+  const fitment = reviewFitment(r);
+  // A title that names different cars than Dad's answer is reworded to match it.
+  // A name Dad wrote himself (plain_name) is left alone.
+  const fromTitle = p.name === shortYears(p.title);
+  const title = notTri ? p.title : retitle(p.title, p.fitment, fitment);
   return {
     ...p,
-    name: fix(p.name),
+    title,
+    name: fix(fromTitle ? shortYears(title) : p.name),
     description: fix(p.description),
     facts: p.facts.map((f) => ({ ...f, value: fix(f.value) })),
     ...(r.siteNote ? { fitNote: r.siteNote } : {}),
-    fitment: reviewFitment(r),
+    fitment,
     areas: notTri ? [] : r.areas,
     line: notTri ? (p.line === 'tri-five' ? 'other' : p.line) : 'tri-five',
     triFive: !notTri,
@@ -386,173 +414,18 @@ export type Filter = { year?: number; body?: string; area?: string; q?: string }
 
 const wordsOf = (q?: string) => (q || '').toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z0-9.\-/&]/g, '')).filter(Boolean);
 
-// ---------- Search: match the words people type to the supplier's spelling ----------
+// ---------- Search (lib/search.ts) ----------
 
-// Joins words that people write both ways ("head light" / "headlight", "floorpan" / "floor pan"),
-// so a search and a title always meet in the same spelling.
-export function normalizeSearchText(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/\b(tail|head|back\s*up|parking|dome|dash|courtesy|marker)\s*(?:lights?|lamps?|lites?)\b/g, (_, a: string) => `${a.replace(/\s+/g, '')}light`)
-    .replace(/\btailight/g, 'taillight')
-    .replace(/\bfloorpan/g, 'floor pan')
-    .replace(/\btrunkpan/g, 'trunk pan')
-    .replace(/\bgrill\b/g, 'grille')
-    .replace(/\bmoulding/g, 'molding');
-}
-
-// A word in a search that the supplier calls something else. Any one of the list counts.
-const SYNONYMS: Record<string, string[]> = {
-  emblem: ['emblem', 'script', 'vee', 'badge', 'crest', 'rocket'],
-  badge: ['badge', 'emblem', 'script', 'crest'],
-  script: ['script', 'emblem'],
-  ornament: ['ornament', 'rocket', 'emblem'],
-  logo: ['emblem', 'script', 'crest'],
-  bezel: ['bezel', 'ring'],
-  weatherstrip: ['weatherstrip', 'weather strip', 'seal'],
-};
-
-// Words that describe the car, not the part. They help rank results but aren't required
-// ("56 bel air fender" finds a '56 fender even when its title doesn't say Bel Air).
-const SOFT = new Set(['chevy', 'chevrolet', 'chev', 'car', 'cars', 'for', 'the', 'a', 'an', 'my', 'of', 'and', 'bel', 'air', 'belair', '150', '210', 'tri', 'five', 'trifive', 'tri-five']);
-
-// "pans" → "pan", "assemblies" → "assembly"; titles are matched by substring, so "pan" still finds "pans".
-function singular(w: string): string {
-  if (w.length <= 3 || /\d/.test(w) || /ss$/.test(w)) return w;
-  if (/ies$/.test(w)) return w.slice(0, -3) + 'y';
-  if (/(sh|ch|x)es$/.test(w)) return w.slice(0, -2);
-  if (/s$/.test(w)) return w.slice(0, -1);
-  return w;
-}
-
-type Search = { words: string[]; soft: string[]; years: number[] };
-
-function parseSearch(q?: string): Search {
-  const all = wordsOf(normalizeSearchText(q || ''));
-  const years: number[] = [];
-  const words: string[] = [];
-  const soft: string[] = [];
-  for (const raw of all) {
-    const y = raw.match(/^(?:19)?(5[5-7])$/);
-    if (y) { years.push(1900 + Number(y[1])); continue; }
-    const w = singular(raw);
-    (SOFT.has(raw) ? soft : words).push(w);
-  }
-  // Only car words ("bel air"): then they are the search.
-  if (!words.length && soft.length) return { words: soft, soft: [], years };
-  return { words, soft, years };
-}
-
-const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-function matchesWord(hay: string, pn: string, w: string): boolean {
-  if (hay.includes(w)) return true;
-  // Part numbers with or without the dash or space: FP13-551L, FP13551L, FP13 551L
-  if (/\d/.test(w) && pn && pn.includes(compact(w))) return true;
-  return (SYNONYMS[w] || []).some((s) => hay.includes(s));
-}
-
-function matchesSearch(p: Part, s: Search): boolean {
-  if (s.years.length && !s.years.some((y) => p.fitment.years.includes(y as Fitment['years'][number]))) return false;
-  const hay = normalizeSearchText(`${p.name} ${p.title} ${p.partNumber ?? ''}`);
-  const pn = compact(p.partNumber ?? '');
-  return s.words.every((w) => matchesWord(hay, pn, w));
-}
-
-const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const SMALL_BITS = /\b(braces?|brackets?|patch(es)?|supports?|clips?|extensions?|reinforcements?|gaskets?|seals?|plugs?|hardware|bolts?|screws?)\b/i;
-
-// How well a part matches a search, so the part people mean comes first:
-// the exact phrase beats the words apart, whole words beat parts of words
-// ("pan" in "panel"), and the main panel beats its braces and patches
-// unless those were searched for.
-function searchScore(p: Part, words: string[]): number {
-  // "2 Door" and "4 Door" describe the car, not the part
-  const text = normalizeSearchText(`${p.name} ${p.title}`).replace(/\b\d\s*-?\s*(door|dr)s?\b/g, ' ');
-  const pn = compact(p.partNumber ?? '');
-  let score = 0;
-  if (pn && compact(words.join('')) === pn) score += 1000;
-  else if (pn && words.some((w) => pn.startsWith(compact(w)) && w.length > 3)) score += 300;
-  const phrase = words.join(' ');
-  if (words.length > 1 && new RegExp(`\\b${esc(phrase)}(s|es)?\\b`).test(text)) score += 100;
-  for (const w of words) {
-    if (new RegExp(`\\b${esc(w)}(s|es)?\\b`).test(text)) score += 20;
-    else if (new RegExp(`\\b${esc(w)}`).test(text)) score += 5;
-  }
-  // "Kit with Factory Style Hood" or "Hood Latch" are not the hood itself
-  const title = normalizeSearchText(p.title).replace(/\b\d\s*-?\s*(door|dr)s?\b/g, ' ').replace(/\s*\(.*?\)\s*/g, ' ').replace(/[,\s]+(lh|rh|pair|set)\s*$/i, '').trim();
-  const at = title.search(new RegExp(`\\b${esc(words[0])}`));
-  const joiner = title.search(/\b(with|w\/|incl|for|to|fits?|inside|behind|under)\b/);
-  if (joiner >= 0 && at > joiner) score -= 25;
-  if (new RegExp(`\\b${esc(words[words.length - 1])}(s|es)?$`).test(title)) score += 10;
-  const small = SMALL_BITS.exec(p.title);
-  if (small && !words.some((w) => small[0].toLowerCase().startsWith(w))) score -= 30;
-  return score;
-}
-
-// ---------- Did you mean: fixing small typos in a search ----------
-
-// Every word in the catalog's titles, with how often it appears (common words win ties).
 let vocab: { from: Part[]; words: Map<string, number> } | null = null;
-function vocabulary(parts: Part[]): Map<string, number> {
-  if (vocab?.from === parts) return vocab.words;
-  const words = new Map<string, number>();
-  for (const p of parts) {
-    for (const w of normalizeSearchText(`${p.name} ${p.title}`).split(/[^a-z]+/)) {
-      if (w.length >= 3) words.set(w, (words.get(w) || 0) + 1);
-    }
-  }
-  for (const w of Object.keys(SYNONYMS)) words.set(w, words.get(w) || 1);
-  vocab = { from: parts, words };
-  return words;
-}
-
-// Letters changed, added, dropped or swapped ("qaurter" → "quarter" is 1).
-function typoDistance(a: string, b: string, max: number): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    let rowMin = Infinity;
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-      rowMin = Math.min(rowMin, d[i][j]);
-    }
-    if (rowMin > max) return max + 1;
-  }
-  return d[a.length][b.length];
-}
 
 /**
  * A corrected search when a word looks like a typo ("headight" → "headlight"), or null.
  * Only words the catalog doesn't contain are changed; numbers and part numbers never are.
  */
 export async function suggestSearch(q: string): Promise<string | null> {
-  const words = vocabulary(await allParts());
-  const known = [...words.keys()];
-  let changed = false;
-  const out = normalizeSearchText(q)
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((token) => {
-      const w = token.replace(/[^a-z]/g, '');
-      if (w.length < 4 || /\d/.test(token) || SOFT.has(w) || words.has(w) || words.has(singular(w))) return token;
-      if (known.some((k) => k.includes(w))) return token; // part of a word, e.g. "bump"
-      const max = w.length <= 5 ? 1 : 2;
-      let best: { word: string; dist: number; count: number } | null = null;
-      for (const k of known) {
-        const dist = typoDistance(w, k, max);
-        if (dist > max) continue;
-        const count = words.get(k)!;
-        if (!best || dist < best.dist || (dist === best.dist && count > best.count)) best = { word: k, dist, count };
-      }
-      if (!best) return token;
-      changed = true;
-      return best.word;
-    });
-  return changed ? out.join(' ') : null;
+  const parts = await allParts();
+  if (vocab?.from !== parts) vocab = { from: parts, words: vocabularyOf(parts) };
+  return suggestFrom(vocab.words, q);
 }
 
 /** Tri-Five parts matching the planner or a search, best match first. */
@@ -566,9 +439,7 @@ export async function findParts({ year, body, area, q }: Filter): Promise<Part[]
     return true;
   });
   if (!search.words.length) return found;
-  const words = [...search.words, ...search.soft];
-  const scores = new Map(found.map((p) => [p.handle, searchScore(p, words)]));
-  return found.sort((a, b) => scores.get(b.handle)! - scores.get(a.handle)! || a.title.localeCompare(b.title));
+  return rankParts(found, search);
 }
 
 // ---------- Non Tri-Five: looked up from the database on request ----------

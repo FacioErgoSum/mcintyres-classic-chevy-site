@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { loadStripe, type Appearance } from '@stripe/stripe-js';
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/checkout';
 import { cartLines } from '@/lib/cart';
-import { US_STATES, countryName } from '@/lib/destinations';
+import { PARTS_STATES, US_STATES, checkPartsAddress, countryName } from '@/lib/destinations';
 
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = pk ? loadStripe(pk) : null;
@@ -32,6 +32,7 @@ type Saved = { name: string; phone: string; address: Address };
 export default function CheckoutPage() {
   const [secret, setSecret] = useState('');
   const [taxOn, setTaxOn] = useState(false);
+  const [hasParts, setHasParts] = useState(false);
   const [countries, setCountries] = useState<string[]>(['US']);
   const [prefill, setPrefill] = useState<Saved | null>(null);
   const [error, setError] = useState('');
@@ -52,6 +53,7 @@ export default function CheckoutPage() {
         const d = await r.json();
         if (!r.ok || !d.clientSecret) throw new Error(d.error || 'Checkout is not available right now.');
         setTaxOn(d.tax === true);
+        setHasParts(d.parts === true);
         if (Array.isArray(d.countries) && d.countries.length) setCountries(d.countries);
         if (d.saved?.address?.line1) setPrefill(d.saved);
         setSecret(d.clientSecret);
@@ -79,7 +81,7 @@ export default function CheckoutPage() {
         <p className="text-lg">Opening secure checkout…</p>
       ) : (
         <CheckoutElementsProvider stripe={stripePromise} options={{ clientSecret: secret, elementsOptions: { appearance } }}>
-          <Pay taxOn={taxOn} countries={countries} prefill={prefill} />
+          <Pay taxOn={taxOn} hasParts={hasParts} countries={countries} prefill={prefill} />
         </CheckoutElementsProvider>
       )}
     </div>
@@ -89,7 +91,7 @@ export default function CheckoutPage() {
 const blank: Saved = { name: '', phone: '', address: { line1: '', line2: '', city: '', state: '', postal_code: '', country: 'US' } };
 
 /** What's missing or wrong, by field. Empty when the address is ready to use. */
-function check(v: Saved): Record<string, string> {
+function check(v: Saved, hasParts: boolean): Record<string, string> {
   const e: Record<string, string> = {};
   const us = v.address.country === 'US';
   if (!v.name.trim()) e.name = 'Enter your full name.';
@@ -98,6 +100,11 @@ function check(v: Saved): Record<string, string> {
   if (us && !v.address.state) e.state = 'Pick your state.';
   if (us ? !/^\d{5}(-?\d{4})?$/.test(v.address.postal_code.trim()) : !v.address.postal_code.trim() && v.address.country !== 'IE')
     e.postal_code = us ? 'Enter your 5-digit ZIP code.' : 'Enter your postal code.';
+  else if (us && hasParts && v.address.state) {
+    // Same check the server makes: the ZIP code has to be in the state picked.
+    const where = checkPartsAddress(v.address.state, v.address.postal_code);
+    if ('error' in where) e.postal_code = where.error;
+  }
   const digits = v.phone.replace(/\D/g, '');
   if (us ? !(digits.length === 10 || (digits.length === 11 && digits[0] === '1')) : digits.length < 6)
     e.phone = us ? 'Enter a 10-digit phone number. The freight company calls it to set up delivery.' : 'Enter a phone number.';
@@ -112,7 +119,7 @@ function e164(phone: string, country: string) {
   return phone.trim();
 }
 
-function Pay({ taxOn, countries, prefill }: { taxOn: boolean; countries: string[]; prefill: Saved | null }) {
+function Pay({ taxOn, hasParts, countries, prefill }: { taxOn: boolean; hasParts: boolean; countries: string[]; prefill: Saved | null }) {
   const state = useCheckoutElements();
   const [email, setEmail] = useState('');
   const [form, setForm] = useState<Saved>(() =>
@@ -146,7 +153,7 @@ function Pay({ taxOn, countries, prefill }: { taxOn: boolean; countries: string[
   async function submitAddress(ev: FormEvent) {
     ev.preventDefault();
     if (quoting) return;
-    const found = check(form);
+    const found = check(form, hasParts);
     setErrors(found);
     if (Object.keys(found).length) {
       // Put the cursor in the first field that needs fixing.
@@ -294,7 +301,7 @@ function Pay({ taxOn, countries, prefill }: { taxOn: boolean; countries: string[
                       className={`field text-lg ${errors.state ? 'border-matador' : ''}`}
                     >
                       <option value="">Pick one</option>
-                      {US_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                      {(hasParts ? PARTS_STATES : US_STATES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                     </select>
                     {errors.state && <span id="state-error" className="block text-base text-matador font-bold">{errors.state}</span>}
                   </label>

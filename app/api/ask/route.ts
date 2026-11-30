@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   // Spam traps. A bot that fills the hidden field, or sends the form within a few
   // seconds of loading it, is told it worked and nothing is saved or emailed.
   const started = Number(text('started', 20));
-  if (text('website', 200) || (started && Date.now() - started < 3000)) {
+  if (text('mc_trap_7f', 200) || (started && Date.now() - started < 3000)) {
     console.warn('Ask form: spam trap caught a message; not saved.');
     return NextResponse.json({ ok: true });
   }
