@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Script from 'next/script';
+import { track } from '@/lib/track';
 
 // Cloudflare Turnstile (a free, mostly invisible "are you a person" check). Shown only
 // once NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; the server checks it with TURNSTILE_SECRET_KEY.
@@ -55,6 +56,7 @@ export default function AskForm({ years, bodies, partName, partHandle }: Props) 
       const res = await fetch('/api/ask', { method: 'POST', body: form });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Your message didn’t send.');
+      track('ask-sent', { photos: files.length, about: partHandle ? 'part' : 'general' });
       setState('sent');
     } catch (err) {
       setError((err instanceof Error ? err.message : 'Your message didn’t send.') + ' Please try again.');

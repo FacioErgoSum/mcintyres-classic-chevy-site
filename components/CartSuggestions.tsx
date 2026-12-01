@@ -38,7 +38,7 @@ export default function CartSuggestions({ handles }: { handles: string[] }) {
             <button
               type="button"
               className="btn-main !min-h-[52px] !py-2 !px-2 !text-base whitespace-nowrap"
-              onClick={() => addToCart({ handle: s.handle, name: s.name, price: s.price, images: s.images, freight: s.freight, maxQty: s.maxQty })}
+              onClick={() => addToCart({ handle: s.handle, name: s.name, price: s.price, images: s.images, freight: s.freight, maxQty: s.maxQty }, 1, 'cart-suggestion')}
             >
               Add to order
             </button>

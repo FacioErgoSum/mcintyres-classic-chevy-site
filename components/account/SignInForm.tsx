@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { track } from '@/lib/track';
 
 type Mode = 'signin' | 'signup';
 
@@ -18,6 +19,7 @@ export default function SignInForm({ next }: { next: string }) {
 
   async function withProvider(provider: 'google' | 'facebook') {
     setBusy(true);
+    track('sign-in', { method: provider });
     const { error } = await supabaseBrowser().auth.signInWithOAuth({ provider, options: { redirectTo: callback() } });
     if (error) {
       setMsg({ ok: false, text: `${provider === 'google' ? 'Google' : 'Facebook'} sign-in isn’t working right now. Please use your email instead.` });
@@ -37,12 +39,14 @@ export default function SignInForm({ next }: { next: string }) {
         setBusy(false);
         return;
       }
+      track('sign-in', { method: 'password' });
       window.location.href = next;
       return;
     }
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: callback() } });
     setBusy(false);
     if (error) return setMsg({ ok: false, text: error.message.includes('Password') ? 'Please use a password of at least 8 characters.' : error.message });
+    track('sign-up');
     if (data.session) {
       window.location.href = next;
       return;
@@ -55,6 +59,7 @@ export default function SignInForm({ next }: { next: string }) {
     setBusy(true);
     const { error } = await supabaseBrowser().auth.signInWithOtp({ email, options: { emailRedirectTo: callback() } });
     setBusy(false);
+    if (!error) track('sign-in', { method: 'email-link' });
     setMsg(error ? { ok: false, text: 'We couldn’t send the link. Check the email address and try again.' } : { ok: true, text: `We emailed a sign-in link to ${email}. Open it on this device to sign in.` });
   }
 

@@ -8,6 +8,7 @@ import ChoiceTile from '@/components/ChoiceTile';
 import VinLookup from '@/components/VinLookup';
 import MyCars from '@/components/MyCars';
 import ART from '@/lib/planner-art.json';
+import { ev } from '@/lib/track';
 
 // Pictures from public/planner/ (see art/planner/README.md). A step switches to
 // picture tiles as soon as one of its pictures exists; until then it's the plain list.
@@ -49,11 +50,11 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
           <MyCars />
           <ul className="grid gap-4 sm:grid-cols-3">
             {YEARS.map((y) => (
-              <li key={y}><ChoiceTile href={qs({ year: String(y) })} title={`’${String(y).slice(-2)} Chevy`} art={art(`year-${y}`)} shape="car" /></li>
+              <li key={y}><ChoiceTile href={qs({ year: String(y) })} event={ev('planner-step', { step: 'year', pick: y })} title={`’${String(y).slice(-2)} Chevy`} art={art(`year-${y}`)} shape="car" /></li>
             ))}
           </ul>
           <VinLookup />
-          <p className="max-w-xl"><Link className="btn-main" href={qs({ year: 'any' })}>Search parts for all three years</Link></p>
+          <p className="max-w-xl"><Link className="btn-main" href={qs({ year: 'any' })} {...ev('planner-step', { step: 'year', pick: 'any' })}>Search parts for all three years</Link></p>
         </Step>
       );
     }
@@ -62,11 +63,11 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
         <MyCars />
         <ul className="grid gap-4 max-w-lg">
           {YEARS.map((y) => (
-            <li key={y}><Link className="choice" href={qs({ year: String(y) })}><span className="choice-title text-2xl">’{String(y).slice(-2)}</span></Link></li>
+            <li key={y}><Link className="choice" href={qs({ year: String(y) })} {...ev('planner-step', { step: 'year', pick: y })}><span className="choice-title text-2xl">’{String(y).slice(-2)}</span></Link></li>
           ))}
         </ul>
         <VinLookup />
-        <p className="max-w-xl"><Link className="btn-main" href={qs({ year: 'any' })}>Search parts for all three years</Link></p>
+        <p className="max-w-xl"><Link className="btn-main" href={qs({ year: 'any' })} {...ev('planner-step', { step: 'year', pick: 'any' })}>Search parts for all three years</Link></p>
       </Step>
     );
   }
@@ -83,10 +84,10 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
         <Step n={2} title={`What kind of ${yearText} Chevy is it?`}>
           <ul className="grid gap-4 sm:grid-cols-2">
             {bodies.map((b) => (
-              <li key={b.id}><ChoiceTile href={qs({ year, body: b.id })} title={b.name} note={b.note || undefined} art={bodyArt(b.id)} shape="car" /></li>
+              <li key={b.id}><ChoiceTile href={qs({ year, body: b.id })} event={ev('planner-step', { step: 'body', pick: b.id, year })} title={b.name} note={b.note || undefined} art={bodyArt(b.id)} shape="car" /></li>
             ))}
           </ul>
-          <p className="max-w-lg"><Link className="choice" href={qs({ year, body: 'any' })}><span className="choice-title">I’m not sure</span><span className="choice-note">Show parts for every body style</span></Link></p>
+          <p className="max-w-lg"><Link className="choice" href={qs({ year, body: 'any' })} {...ev('planner-step', { step: 'body', pick: 'any', year })}><span className="choice-title">I’m not sure</span><span className="choice-note">Show parts for every body style</span></Link></p>
           <VinLookup />
           <p><Link href="/planner">Change the year</Link></p>
         </Step>
@@ -97,13 +98,13 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
         <ul className="grid gap-4 max-w-lg">
           {bodies.map((b) => (
             <li key={b.id}>
-              <Link className="choice" href={qs({ year, body: b.id })}>
+              <Link className="choice" href={qs({ year, body: b.id })} {...ev('planner-step', { step: 'body', pick: b.id, year })}>
                 <span className="choice-title">{b.name}</span>
                 {b.note && <span className="choice-note">{b.note}</span>}
               </Link>
             </li>
           ))}
-          <li><Link className="choice" href={qs({ year, body: 'any' })}><span className="choice-title">I’m not sure</span><span className="choice-note">Show parts for every body style</span></Link></li>
+          <li><Link className="choice" href={qs({ year, body: 'any' })} {...ev('planner-step', { step: 'body', pick: 'any', year })}><span className="choice-title">I’m not sure</span><span className="choice-note">Show parts for every body style</span></Link></li>
         </ul>
         <VinLookup />
         <p><Link href="/planner">Change the year</Link></p>
@@ -123,10 +124,10 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
           <p className="text-xl">Your car: <strong>{yearText} {bodyName}</strong>. <Link href={qs({ year })}>Change</Link></p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {shown.map(({ a, n }) => (
-              <li key={a.id}><ChoiceTile href={qs({ year, body, area: a.id })} title={a.name} note={`${n} ${n === 1 ? 'part' : 'parts'}`} art={art(`area-${a.id}`) ?? fitting.find((p) => p.areas.includes(a.id) && p.images[0])?.images[0].large} shape="part" /></li>
+              <li key={a.id}><ChoiceTile href={qs({ year, body, area: a.id })} event={ev('planner-step', { step: 'area', pick: a.id, year, body })} title={a.name} note={`${n} ${n === 1 ? 'part' : 'parts'}`} art={art(`area-${a.id}`) ?? fitting.find((p) => p.areas.includes(a.id) && p.images[0])?.images[0].large} shape="part" /></li>
             ))}
           </ul>
-          <p className="max-w-lg"><Link className="choice" href={qs({ year, body, area: 'all' })}><span className="choice-title">Show me everything</span><span className="choice-note">All {fitting.length} parts that fit this car</span></Link></p>
+          <p className="max-w-lg"><Link className="choice" href={qs({ year, body, area: 'all' })} {...ev('planner-step', { step: 'area', pick: 'all', year, body })}><span className="choice-title">Show me everything</span><span className="choice-note">All {fitting.length} parts that fit this car</span></Link></p>
         </Step>
       );
     }
@@ -139,14 +140,14 @@ export default async function Planner({ searchParams }: { searchParams: SP }) {
             if (!n) return null;
             return (
               <li key={a.id}>
-                <Link className="choice" href={qs({ year, body, area: a.id })}>
+                <Link className="choice" href={qs({ year, body, area: a.id })} {...ev('planner-step', { step: 'area', pick: a.id, year, body })}>
                   <span className="choice-title">{a.name}</span>
                   <span className="choice-note">{a.hint}. {n} {n === 1 ? 'part' : 'parts'}.</span>
                 </Link>
               </li>
             );
           })}
-          <li><Link className="choice" href={qs({ year, body, area: 'all' })}><span className="choice-title">Show me everything</span><span className="choice-note">All {fitting.length} parts that fit this car</span></Link></li>
+          <li><Link className="choice" href={qs({ year, body, area: 'all' })} {...ev('planner-step', { step: 'area', pick: 'all', year, body })}><span className="choice-title">Show me everything</span><span className="choice-note">All {fitting.length} parts that fit this car</span></Link></li>
         </ul>
       </Step>
     );

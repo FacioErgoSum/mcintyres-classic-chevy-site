@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { ev } from '@/lib/track';
 import { useEffect, useRef, useState } from 'react';
 import type { Slide } from '@/lib/slides';
 
@@ -44,6 +45,7 @@ export default function Slideshow({ slides }: { slides: Slide[] }) {
           <Link
             key={s.href + s.image}
             href={s.href}
+            {...ev('home-click', { to: 'slide', slide: s.title || s.href })}
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${n}: ${s.title || s.alt}`}
             aria-hidden={i !== at}

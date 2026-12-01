@@ -5,6 +5,7 @@ import { BODIES } from '@/lib/fitment';
 import { areaName } from '@/lib/areas';
 import PartRow from '@/components/PartRow';
 import { RememberList } from '@/components/BackLink';
+import TrackOnLoad from '@/components/TrackOnLoad';
 
 export const metadata: Metadata = { title: 'Parts' };
 
@@ -41,6 +42,7 @@ export default async function PartsPage({ searchParams }: { searchParams: SP }) 
   return (
     <div className="space-y-6">
       <RememberList />
+      {typed && <TrackOnLoad name="search" data={{ q: typed.trim().toLowerCase().slice(0, 80), results: parts.length, corrected: !!corrected, filtered: !!(year || body || area) }} />}
       <h1>{heading}</h1>
       {corrected && (
         <p className="text-lg rounded-lg bg-ivory p-4">

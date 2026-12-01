@@ -59,7 +59,11 @@ export default function CheckoutPage() {
         if (d.saved?.address?.line1) setPrefill(d.saved);
         setSecret(d.clientSecret);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'Checkout is not available right now.'));
+      .catch((e) => {
+        const msg = e instanceof Error ? e.message : 'Checkout is not available right now.';
+        track('checkout-error', { step: 'load', message: msg.slice(0, 100) });
+        setError(msg);
+      });
   }, []);
 
   if (empty) {
@@ -157,6 +161,7 @@ function Pay({ taxOn, hasParts, countries, prefill }: { taxOn: boolean; hasParts
     const found = check(form, hasParts);
     setErrors(found);
     if (Object.keys(found).length) {
+      track('address-incomplete', { fields: Object.keys(found).join(', ') });
       // Put the cursor in the first field that needs fixing.
       const first = Object.keys(found)[0];
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
@@ -181,7 +186,9 @@ function Pay({ taxOn, hasParts, countries, prefill }: { taxOn: boolean; hasParts
       setEditing(false);
       track('shipping-entered', { country: a.country });
     } catch (err) {
-      setShipError(err instanceof Error ? err.message : 'We couldn’t work out shipping for that address.');
+      const msg = err instanceof Error ? err.message : 'We couldn’t work out shipping for that address.';
+      track('checkout-error', { step: 'shipping', message: msg.slice(0, 100) });
+      setShipError(msg);
     }
     setQuoting(false);
   }
@@ -200,7 +207,9 @@ function Pay({ taxOn, hasParts, countries, prefill }: { taxOn: boolean; hasParts
       const r = await c.confirm({ phoneNumber: e164(saved.phone, saved.address.country) });
       if (r.type === 'error') throw new Error(r.error.message);
     } catch (err) {
-      setPayError(err instanceof Error ? err.message : 'Payment didn’t go through. Please try again.');
+      const msg = err instanceof Error ? err.message : 'Payment didn’t go through. Please try again.';
+      track('checkout-error', { step: 'payment', message: msg.slice(0, 100) });
+      setPayError(msg);
       setPaying(false);
     }
   }

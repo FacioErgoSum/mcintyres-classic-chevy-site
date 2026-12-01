@@ -6,6 +6,7 @@ import { BODIES } from '@/lib/fitment';
 import { carName, carToRow, type Car } from '@/lib/cars';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { birthdayLong, carBirthday } from '@/lib/birthday';
+import { track } from '@/lib/track';
 
 const bodyName = (id: string) => BODIES.find((b) => b.id === id)?.name ?? id;
 const yy = (y: number) => `’${String(y).slice(-2)}`;
@@ -21,8 +22,10 @@ export default function VinLookup() {
   const [nickname, setNickname] = useState('');
   const [pickBody, setPickBody] = useState<string | null>(null);
   const [pickYear, setPickYear] = useState<number | null>(null);
-  const lookUp = (v: string) => {
-    setResult(decodeVin(v));
+  const lookUp = (v: string, again = false) => {
+    const r = decodeVin(v);
+    if (!again) track('vin-lookup', { result: r.kind, year: r.kind !== 'error' && r.year ? r.year : 'unknown' });
+    setResult(r);
     setLooked(v);
     setPickBody(null);
     setPickYear(null);
@@ -33,7 +36,7 @@ export default function VinLookup() {
     const v = new URLSearchParams(window.location.search).get('vin');
     if (v) {
       setValue(v);
-      lookUp(v);
+      lookUp(v, true);
     }
   }, []);
 
@@ -45,6 +48,7 @@ export default function VinLookup() {
     const sb = supabaseBrowser();
     const { data: s } = await sb.auth.getSession();
     if (!s.session) {
+      track('save-car', { step: 'sign-in-first' });
       window.location.href = `/account/sign-in?next=${encodeURIComponent(`/planner?vin=${value.trim()}`)}`;
       return;
     }
@@ -54,6 +58,7 @@ export default function VinLookup() {
       setSaving(false);
       return;
     }
+    track('save-car', { step: 'saved', year: car.year ?? 'unknown' });
     window.location.href = `/lists/${data.id}`;
   }
 

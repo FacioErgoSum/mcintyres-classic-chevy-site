@@ -36,14 +36,14 @@ function write(lines: CartLine[]) {
 }
 
 // Returns how many are in the cart afterwards (capped at the part's limit).
-export function addToCart(line: Omit<CartLine, 'qty'>, qty = 1): number {
+export function addToCart(line: Omit<CartLine, 'qty'>, qty = 1, from?: string): number {
   const lines = read();
   const cap = (n: number) => (line.maxQty != null ? Math.min(n, line.maxQty) : n);
   let found = lines.find((l) => l.handle === line.handle);
   if (found) Object.assign(found, line, { qty: cap(found.qty + qty) });
   else lines.push((found = { ...line, qty: cap(qty) }));
   write(lines.filter((l) => l.qty > 0));
-  track('add-to-cart', { item: itemOf(line.handle), kind: line.kind ?? 'part', qty, value: Math.round(line.price * qty * 100) / 100 });
+  track('add-to-cart', { item: itemOf(line.handle), kind: line.kind ?? 'part', qty, value: Math.round(line.price * qty * 100) / 100, from: from ?? (line.kind && line.kind !== 'part' ? 'merch-page' : 'part-page') });
   return found.qty;
 }
 export function setQty(handle: string, qty: number) {

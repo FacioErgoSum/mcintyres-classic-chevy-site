@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { setQty, useCart } from '@/lib/cart';
-import { track } from '@/lib/track';
+import { itemOf, track } from '@/lib/track';
 import Img from '@/components/Img';
 import CartSuggestions from '@/components/CartSuggestions';
 import type { CartCheck } from '@/app/api/cart-check/route';
@@ -70,7 +70,7 @@ export default function CartPage() {
               <button type="button" className="btn-plain !w-16 !px-0 text-2xl" aria-label={`One fewer ${l.name}`} onClick={() => setQty(l.handle, l.qty - 1)}>−</button>
               <span className="w-12 text-center text-2xl font-bold">{l.qty}</span>
               <button type="button" className="btn-plain !w-16 !px-0 text-2xl" aria-label={`One more ${l.name}`} disabled={l.maxQty != null && l.qty >= l.maxQty} onClick={() => setQty(l.handle, l.qty + 1)}>+</button>
-              <button type="button" className="btn-plain !w-auto" onClick={() => setQty(l.handle, 0)}>Remove</button>
+              <button type="button" className="btn-plain !w-auto" onClick={() => { track('remove-from-cart', { item: itemOf(l.handle) }); setQty(l.handle, 0); }}>Remove</button>
             </div>
           </li>
         ))}

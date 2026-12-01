@@ -7,6 +7,7 @@ import ART from '@/lib/planner-art.json';
 import { currentSlides } from '@/lib/slides';
 import { allParts, money } from '@/lib/catalog';
 import AdminCost from '@/components/admin/AdminCost';
+import { ev } from '@/lib/track';
 
 export const revalidate = 600;
 
@@ -30,14 +31,14 @@ export default async function Home() {
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {areas.map(({ a, n }) => (
             <li key={a.id}>
-              <ChoiceTile href={`/parts?area=${a.id}`} title={a.name} note={`${n.toLocaleString()} ${n === 1 ? 'part' : 'parts'}`} art={art(`area-${a.id}`) ?? parts.find((p) => p.areas.includes(a.id) && p.images[0])?.images[0].large} shape="part" />
+              <ChoiceTile href={`/parts?area=${a.id}`} event={ev('home-click', { to: 'category', area: a.id })} title={a.name} note={`${n.toLocaleString()} ${n === 1 ? 'part' : 'parts'}`} art={art(`area-${a.id}`) ?? parts.find((p) => p.areas.includes(a.id) && p.images[0])?.images[0].large} shape="part" />
             </li>
           ))}
         </ul>
         <p className="text-center">
-          <Link href="/parts">See all {parts.length.toLocaleString()} Tri-Five parts</Link>
+          <Link href="/parts" {...ev('home-click', { to: 'all-parts' })}>See all {parts.length.toLocaleString()} Tri-Five parts</Link>
           <span className="text-onyx/50"> · </span>
-          <Link href="/other">Non Tri-Five parts</Link>
+          <Link href="/other" {...ev('home-click', { to: 'non-tri-five' })}>Non Tri-Five parts</Link>
         </p>
       </section>
 
@@ -45,8 +46,8 @@ export default async function Home() {
         <h2>Not sure what you need?</h2>
         <p className="max-w-[50ch]">Tell us your car and what you’re fixing. We’ll show you only the parts that fit it.</p>
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/planner" className="btn-main">Find parts for my car</Link>
-          <Link href="/ask" className="btn-plain">Ask us a question with photos</Link>
+          <Link href="/planner" {...ev('home-click', { to: 'planner' })} className="btn-main">Find parts for my car</Link>
+          <Link href="/ask" {...ev('home-click', { to: 'ask' })} className="btn-plain">Ask us a question with photos</Link>
         </div>
       </section>
 
@@ -59,6 +60,7 @@ export default async function Home() {
               <li key={p.handle}>
                 <Link
                   href={`/parts/${p.handle}`}
+                  {...ev('home-click', { to: 'mcintyre-made', item: p.handle })}
                   className="no-underline flex h-full flex-col gap-2 rounded-xl border-[3px] border-onyx/10 bg-white p-3 hover:border-brand focus-visible:border-brand"
                 >
                   <span className="aspect-square w-full rounded-lg bg-ivory overflow-hidden flex items-center justify-center">
@@ -85,7 +87,7 @@ export default async function Home() {
           bought his own yellow ’57 in 1984, and has bought and sold well over a hundred Tri-Fives since.
           Sheet metal repair is the heart of our shop, and Tri-Fives are what we know best. We carry parts for other classic Chevys too.
         </p>
-        <Link href="/about" className="btn-plain">Read Geoff’s story</Link>
+        <Link href="/about" {...ev('home-click', { to: 'about' })} className="btn-plain">Read Geoff’s story</Link>
       </section>
     </div>
   );

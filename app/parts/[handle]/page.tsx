@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { ev } from '@/lib/track';
 import { getPart, money, shareImage } from '@/lib/catalog';
 import { describeFitment } from '@/lib/fitment';
 import { lineName } from '@/lib/lines';
@@ -62,12 +63,12 @@ export default async function PartPage({ params }: { params: P }) {
         <section className="space-y-3 rounded-xl border-[3px] border-brand p-5">
           <p className="text-xl font-bold">Complete bodies ship by truck, priced for your address.</p>
           <p className="text-lg">Tell us where it’s going and we’ll send you a freight quote and a total before you pay anything.</p>
-          <Link href={`/ask?part=${encodeURIComponent(part.handle)}`} className="btn-buy text-xl sm:w-auto sm:min-w-[18rem]">Get a freight quote</Link>
+          <Link href={`/ask?part=${encodeURIComponent(part.handle)}`} {...ev('freight-quote-click', { item: part.handle })} className="btn-buy text-xl sm:w-auto sm:min-w-[18rem]">Get a freight quote</Link>
         </section>
       ) : part.stock.status === 'out' ? (
         <section className="space-y-3 rounded-xl border-[3px] border-onyx/30 p-5">
           <p className="text-xl font-bold">This part is out of stock right now.</p>
-          <p className="text-lg">We only take orders for parts we can ship, so you won’t be charged and left waiting. <Link href={`/ask?part=${encodeURIComponent(part.handle)}`}>Ask us when it’ll be back</Link>.</p>
+          <p className="text-lg">We only take orders for parts we can ship, so you won’t be charged and left waiting. <Link href={`/ask?part=${encodeURIComponent(part.handle)}`} {...ev('back-in-stock-ask', { item: part.handle })}>Ask us when it’ll be back</Link>.</p>
         </section>
       ) : (
         <AddToCart

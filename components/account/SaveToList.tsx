@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { track } from '@/lib/track';
 import { CAR_COLUMNS, carFromRow, carLabel, carName, partFitsCar, type Car } from '@/lib/cars';
 import type { Fitment } from '@/lib/fitment';
 
@@ -19,6 +20,7 @@ export default function SaveToList({ handle, fitment }: { handle: string; fitmen
   async function load() {
     const sb = supabaseBrowser();
     const { data: s } = await sb.auth.getSession();
+    track('save-to-list-open', { item: handle, signedIn: !!s.session });
     if (!s.session) {
       window.location.href = `/account/sign-in?next=${encodeURIComponent(window.location.pathname)}`;
       return;
@@ -38,6 +40,7 @@ export default function SaveToList({ handle, fitment }: { handle: string; fitmen
       const { data: w } = await sb.from('wishlists').insert({ name: 'My wish list' }).select('id, name').single();
       if (w) {
         await sb.from('wishlist_items').insert({ wishlist_id: w.id, handle });
+        track('save-to-list', { item: handle, first: true });
         ls = [{ id: w.id, name: w.name, has: true, car: null }];
         setNote(`Saved to ${w.name}.`);
       }
@@ -54,6 +57,7 @@ export default function SaveToList({ handle, fitment }: { handle: string; fitmen
       ? await sb.from('wishlist_items').delete().eq('wishlist_id', l.id).eq('handle', handle)
       : await sb.from('wishlist_items').insert({ wishlist_id: l.id, handle });
     if (!error) {
+      track(l.has ? 'unsave-from-list' : 'save-to-list', { item: handle });
       setLists((ls) => ls!.map((x) => (x.id === l.id ? { ...x, has: !x.has } : x)));
       setNote(l.has ? `Removed from ${l.name}.` : `Saved to ${l.name}.`);
     }
@@ -67,6 +71,7 @@ export default function SaveToList({ handle, fitment }: { handle: string; fitmen
     const sb = supabaseBrowser();
     const { data: w } = await sb.from('wishlists').insert({ name: newName.trim() }).select('id, name').single();
     if (w) {
+      track('list-created', { item: handle });
       await sb.from('wishlist_items').insert({ wishlist_id: w.id, handle });
       setLists((ls) => [...(ls || []), { id: w.id, name: w.name, has: true, car: null }]);
       setNote(`Saved to ${w.name}.`);

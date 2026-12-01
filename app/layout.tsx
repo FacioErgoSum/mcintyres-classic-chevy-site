@@ -4,6 +4,7 @@ import './globals.css';
 import CartLink from '@/components/CartLink';
 import AccountLink from '@/components/AccountLink';
 import Analytics from '@/components/Analytics';
+import { ev } from '@/lib/track';
 import { siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="col-start-1 row-start-1 justify-self-start sm:order-3 sm:ml-0">
                 <AccountLink />
               </div>
-              <Link href="/" className="col-start-2 row-start-1 no-underline shrink-0 sm:order-1" aria-label="McIntyre’s Classic Chevy, home">
+              <Link href="/" {...ev('nav-click', { to: 'logo' })} className="col-start-2 row-start-1 no-underline shrink-0 sm:order-1" aria-label="McIntyre’s Classic Chevy, home">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/brand/mcintyres-logo-600.webp"
@@ -72,12 +73,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Green bar like the lower paint color on a two-tone Bel Air: shop by year, plus our own parts and merch. */}
         <nav aria-label="Shop" className="bg-brand">
           <ul className="wrap flex flex-wrap justify-center gap-x-5 gap-y-1 sm:gap-x-10 lg:gap-x-14 py-3 text-base sm:text-xl font-bold">
-            <li><Link href="/planner?year=1955" className="nav-link" aria-label="1955 Chevy parts">’55</Link></li>
-            <li><Link href="/planner?year=1956" className="nav-link" aria-label="1956 Chevy parts">’56</Link></li>
-            <li><Link href="/planner?year=1957" className="nav-link" aria-label="1957 Chevy parts">’57</Link></li>
-            <li><Link href="/other" className="nav-link">Non Tri-Five</Link></li>
-            <li><Link href="/mcintyre-made" className="nav-link">McIntyre Made</Link></li>
-            <li><Link href="/merch" className="nav-link">Merch</Link></li>
+            <li><Link href="/planner?year=1955" {...ev('nav-click', { to: '1955' })} className="nav-link" aria-label="1955 Chevy parts">’55</Link></li>
+            <li><Link href="/planner?year=1956" {...ev('nav-click', { to: '1956' })} className="nav-link" aria-label="1956 Chevy parts">’56</Link></li>
+            <li><Link href="/planner?year=1957" {...ev('nav-click', { to: '1957' })} className="nav-link" aria-label="1957 Chevy parts">’57</Link></li>
+            <li><Link href="/other" {...ev('nav-click', { to: 'non-tri-five' })} className="nav-link">Non Tri-Five</Link></li>
+            <li><Link href="/mcintyre-made" {...ev('nav-click', { to: 'mcintyre-made' })} className="nav-link">McIntyre Made</Link></li>
+            <li><Link href="/merch" {...ev('nav-click', { to: 'merch' })} className="nav-link">Merch</Link></li>
           </ul>
         </nav>
         <main id="main" className="wrap py-5 sm:py-8">{children}</main>
@@ -86,25 +87,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p className="font-script text-3xl leading-none">McIntyre’s Classic Chevy</p>
             <p>Parts for ’55, ’56 and ’57 Chevrolets. Family owned in Scranton, Kansas.</p>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 font-bold" aria-label="More from McIntyre’s">
-              <li><Link href="/planner" className="text-white">Find parts for my car</Link></li>
-              <li><Link href="/mcintyre-made" className="text-white">McIntyre Made</Link></li>
-              <li><Link href="/merch" className="text-white">Merch</Link></li>
-              <li><Link href="/ask" className="text-white">Ask a question</Link></li>
-              <li><Link href="/about" className="text-white">About us</Link></li>
+              <li><Link href="/planner" {...ev('footer-click', { to: 'planner' })} className="text-white">Find parts for my car</Link></li>
+              <li><Link href="/mcintyre-made" {...ev('footer-click', { to: 'mcintyre-made' })} className="text-white">McIntyre Made</Link></li>
+              <li><Link href="/merch" {...ev('footer-click', { to: 'merch' })} className="text-white">Merch</Link></li>
+              <li><Link href="/ask" {...ev('footer-click', { to: 'ask' })} className="text-white">Ask a question</Link></li>
+              <li><Link href="/about" {...ev('footer-click', { to: 'about' })} className="text-white">About us</Link></li>
             </ul>
             <p>
               Questions? <Link href="/ask" className="text-white">Send us a message and photos</Link> and we’ll write back.
-              You can also email <a href="mailto:g3chevyparts@gmail.com" className="text-white">g3chevyparts@gmail.com</a> or
-              leave a voicemail at <a href="tel:+17858173939" className="text-white">(785) 817-3939</a>.
+              You can also email <a href="mailto:g3chevyparts@gmail.com" {...ev('contact-click', { method: 'email' })} className="text-white">g3chevyparts@gmail.com</a> or
+              leave a voicemail at <a href="tel:+17858173939" {...ev('contact-click', { method: 'phone' })} className="text-white">(785) 817-3939</a>.
             </p>
             <ul className="flex gap-3" aria-label="McIntyre’s on social media">
               <li>
-                <a href="https://www.facebook.com/McIntyresClassicChevy/" aria-label="McIntyre’s on Facebook" className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 hover:text-white">
+                <a href="https://www.facebook.com/McIntyresClassicChevy/" {...ev('contact-click', { method: 'facebook' })} aria-label="McIntyre’s on Facebook" className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 hover:text-white">
                   <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z" /></svg>
                 </a>
               </li>
               <li>
-                <a href="https://www.youtube.com/@McIntyresClassicChevy" aria-label="McIntyre’s on YouTube" className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 hover:text-white">
+                <a href="https://www.youtube.com/@McIntyresClassicChevy" {...ev('contact-click', { method: 'youtube' })} aria-label="McIntyre’s on YouTube" className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 hover:text-white">
                   <svg aria-hidden width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" /></svg>
                 </a>
               </li>

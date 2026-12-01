@@ -91,6 +91,28 @@ in the browser could read it before).
    /review, and hides checkout session IDs and shared-list links. To leave your own visits out, open
    the site's browser console once on each device and run `localStorage.setItem('umami.disabled', 1)`.
 
+## What Umami tracks
+
+Page views, plus these events (Umami → Events; click one to see its details). Code: `lib/track.ts`.
+
+| Event | When | Details |
+|---|---|---|
+| `nav-click` / `footer-click` | Header year/menu links, logo, footer links | `to` |
+| `home-click` | Any link on the home page (slides, categories, buttons, McIntyre Made parts) | `to`, `area`, `slide`, `item` |
+| `planner-step` | Picking year → body → area in Find parts for my car | `step`, `pick`, `year`, `body` |
+| `vin-lookup` / `save-car` | Car number lookup, saving the car | `result`, `year`, `step` |
+| `search` | Any search results page | `q`, `results` (0 = nothing found), `corrected`, `filtered` |
+| `add-to-cart` / `remove-from-cart` | Cart changes | `item`, `kind`, `qty`, `value`, `from` |
+| `pick-color` / `pick-size` | Merch options | `item`, `color` / `size` |
+| `begin-checkout` → `address-incomplete` → `shipping-entered` → `pay-click` → `purchase` | Checkout steps | `fields`, `country`, `items`, `value` |
+| `checkout-error` | Checkout won't load, shipping fails, or a card is declined | `step`, `message` |
+| `freight-quote-click` / `back-in-stock-ask` / `ask-sent` | Questions | `item`, `photos`, `about` |
+| `save-to-list-open` / `save-to-list` / `unsave-from-list` / `list-created` | Lists | `item`, `signedIn` |
+| `sign-in` / `sign-up` | Accounts | `method` |
+| `share` / `contact-click` | Share buttons; email, phone, Facebook, YouTube links | `method`, `what` |
+
+A useful funnel (Umami → Reports → Funnel): `/` → `planner-step` → `add-to-cart` → `begin-checkout` → `purchase`.
+
 ## After an order
 
 Stripe emails you and the customer. Place the matching order with Golden Star (the Stripe
