@@ -10,6 +10,7 @@ import { loadStripe, type Appearance } from '@stripe/stripe-js';
 import { CheckoutElementsProvider, PaymentElement, useCheckoutElements } from '@stripe/react-stripe-js/checkout';
 import { cartLines } from '@/lib/cart';
 import { PARTS_STATES, US_STATES, checkPartsAddress, countryName } from '@/lib/destinations';
+import { track } from '@/lib/track';
 
 const pk = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = pk ? loadStripe(pk) : null;
@@ -178,6 +179,7 @@ function Pay({ taxOn, hasParts, countries, prefill }: { taxOn: boolean; hasParts
       if (r.type === 'error') throw new Error(r.error.message);
       setSaved(form);
       setEditing(false);
+      track('shipping-entered', { country: a.country });
     } catch (err) {
       setShipError(err instanceof Error ? err.message : 'We couldn’t work out shipping for that address.');
     }
@@ -188,6 +190,7 @@ function Pay({ taxOn, hasParts, countries, prefill }: { taxOn: boolean; hasParts
     if (editing || !saved) return;
     setPayError('');
     setPaying(true);
+    track('pay-click');
     try {
       if (!c.email) {
         const r = await c.updateEmail(email.trim());

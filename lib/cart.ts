@@ -2,6 +2,7 @@
 // The cart lives in this browser (localStorage). Prices are re-checked on the
 // server at checkout, so nothing here can change what a customer pays.
 import { useEffect, useState } from 'react';
+import { itemOf, track } from '@/lib/track';
 
 // images: photo addresses to try in order (small copy first, then the original)
 // Merch lines use handle "merch:<item>:<size>" and kind 'mailer' or 'printed'.
@@ -42,6 +43,7 @@ export function addToCart(line: Omit<CartLine, 'qty'>, qty = 1): number {
   if (found) Object.assign(found, line, { qty: cap(found.qty + qty) });
   else lines.push((found = { ...line, qty: cap(qty) }));
   write(lines.filter((l) => l.qty > 0));
+  track('add-to-cart', { item: itemOf(line.handle), kind: line.kind ?? 'part', qty, value: Math.round(line.price * qty * 100) / 100 });
   return found.qty;
 }
 export function setQty(handle: string, qty: number) {

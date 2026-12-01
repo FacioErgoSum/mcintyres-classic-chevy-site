@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { setQty, useCart } from '@/lib/cart';
+import { track } from '@/lib/track';
 import Img from '@/components/Img';
 import CartSuggestions from '@/components/CartSuggestions';
 import type { CartCheck } from '@/app/api/cart-check/route';
@@ -92,7 +93,7 @@ export default function CartPage() {
           </ul>
         </div>
       )}
-      <button type="button" className="btn-buy text-xl sm:min-w-[18rem]" disabled={outOfStock.length > 0 || overLimit.length > 0} onClick={() => router.push('/checkout')}>
+      <button type="button" className="btn-buy text-xl sm:min-w-[18rem]" disabled={outOfStock.length > 0 || overLimit.length > 0} onClick={() => { track('begin-checkout', { items: lines.reduce((n, l) => n + l.qty, 0), value: Math.round(subtotal * 100) / 100 }); router.push('/checkout'); }}>
         Check out
       </button>
       <p className="text-lg">You’ll pay securely through Stripe. We order your parts as soon as payment goes through.</p>

@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { addToCart } from '@/lib/cart';
+import { track } from '@/lib/track';
 
 const money = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
@@ -93,6 +94,7 @@ export default function MerchBuy({ handle, name, price, images, kind, options, c
   const unitPrice = chosen?.price ?? price;
 
   function pickColor(c: string) {
+    if (c !== color) track('pick-color', { item: handle, color: pretty(c) });
     setColor(c);
     setMissing(null);
     if (size && !parsed.some((o) => o.color === c && o.size === size)) setSize(null);
@@ -162,7 +164,7 @@ export default function MerchBuy({ handle, name, price, images, kind, options, c
                   type="button"
                   disabled={!ok}
                   aria-pressed={size === s}
-                  onClick={() => { setSize(s); setMissing(null); }}
+                  onClick={() => { if (s !== size) track('pick-size', { item: handle, size: pretty(s) }); setSize(s); setMissing(null); }}
                   className={chip(size === s, !ok)}
                 >
                   {split ? s : pretty(s)}
