@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './globals.css';
 import CartLink from '@/components/CartLink';
 import AccountLink from '@/components/AccountLink';
+import Analytics from '@/components/Analytics';
 import { siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -116,6 +117,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p className="text-sm text-white/70">Chevrolet, Bel Air and Nomad are trademarks of General Motors. McIntyre’s is not affiliated with GM.</p>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );

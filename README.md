@@ -86,6 +86,10 @@ in the browser could read it before).
    `NEXT_PUBLIC_SITE_URL` = the site's address, starting with https://
 4. Test a checkout with Stripe's test card `4242 4242 4242 4242`, then switch to the live key.
 5. Point the domain at Netlify when you're ready to replace the old site.
+6. Visit counts: Umami (umami.is) is built in and starts counting once the site is on
+   `mcintyresclassicchevy.com`. No cookies, so no cookie banner. It only counts the real domain, skips /admin and
+   /review, and hides checkout session IDs and shared-list links. To leave your own visits out, open
+   the site's browser console once on each device and run `localStorage.setItem('umami.disabled', 1)`.
 
 ## After an order
 

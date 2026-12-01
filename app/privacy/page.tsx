@@ -65,6 +65,7 @@ export default function Privacy() {
           <li><strong>Printful</strong> gets your name and address if you order printed shirts, totes or posters.</li>
           <li><strong>Supabase</strong> stores orders, accounts, lists, questions and photos for us.</li>
           <li><strong>Netlify</strong> runs this website, and <strong>Resend</strong> sends our emails.</li>
+          <li><strong>Umami</strong> counts visits to each page (which pages, where visitors came from, browser and country) so we know what people look for. It uses no cookies and doesn’t identify you.</li>
           <li><strong>Google</strong> and <strong>Facebook</strong>, only if you choose to sign in with them.</li>
         </ul>
         <p>We’ll also share information if the law requires it.</p>
@@ -74,7 +75,7 @@ export default function Privacy() {
         <h2>Cookies</h2>
         <p>
           When you sign in, the site saves a small sign-in cookie so you stay signed in. That’s the only cookie we set. We don’t use
-          advertising or tracking cookies.
+          advertising or tracking cookies, and our visit counter (Umami) works without cookies.
         </p>
       </section>
 
