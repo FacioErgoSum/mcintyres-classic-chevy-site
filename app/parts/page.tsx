@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { findOtherParts, findParts, suggestSearch } from '@/lib/catalog';
+import { findOtherParts, findParts, searchAllParts, suggestSearch } from '@/lib/catalog';
 import { BODIES } from '@/lib/fitment';
 import { areaName } from '@/lib/areas';
 import PartRow from '@/components/PartRow';
@@ -15,13 +15,17 @@ type SP = Promise<{ q?: string; year?: string; body?: string; area?: string; sho
 export default async function PartsPage({ searchParams }: { searchParams: SP }) {
   const { q: typed, year, body, area, show, exact } = await searchParams;
   const yearNum = year ? Number(year) : undefined;
+  // The search bar searches every part (Tri-Fives first). Inside the parts finder
+  // (a car or an area picked) it stays on Tri-Five parts for that car.
+  const everyCar = !!typed?.trim() && !year && !body && !area;
+  const find = (text?: string) => (everyCar ? searchAllParts(text || '') : findParts({ q: text, year: yearNum, body, area }));
   let q = typed;
-  let parts = await findParts({ q, year: yearNum, body, area });
+  let parts = await find(q);
   // Nothing found: try fixing a typo ("headight" → "headlight") and show those instead.
   let corrected: string | null = null;
   if (typed && !parts.length && !exact) {
     const suggestion = await suggestSearch(typed);
-    const fixed = suggestion ? await findParts({ q: suggestion, year: yearNum, body, area }) : [];
+    const fixed = suggestion ? await find(suggestion) : [];
     if (fixed.length) {
       corrected = suggestion;
       q = suggestion!;
@@ -30,7 +34,8 @@ export default async function PartsPage({ searchParams }: { searchParams: SP }) 
   }
   const limit = Math.max(PAGE, Number(show) || PAGE);
   const shown = parts.slice(0, limit);
-  const others = q ? (await findOtherParts({ q, limit: 1 }).catch(() => ({ total: 0 }))).total : 0;
+  const others = q && !everyCar ? (await findOtherParts({ q, limit: 1 }).catch(() => ({ total: 0 }))).total : 0;
+  const triCount = everyCar ? parts.filter((p) => p.triFive).length : parts.length;
 
   const bodyName = BODIES.find((b) => b.id === body)?.name.toLowerCase();
   const car = [yearNum ? `’${String(yearNum).slice(-2)}` : undefined, bodyName].filter(Boolean).join(' ');
@@ -42,7 +47,7 @@ export default async function PartsPage({ searchParams }: { searchParams: SP }) 
   return (
     <div className="space-y-6">
       <RememberList />
-      {typed && <TrackOnLoad name="search" data={{ q: typed.trim().toLowerCase().slice(0, 80), results: parts.length, corrected: !!corrected, filtered: !!(year || body || area) }} />}
+      {typed && <TrackOnLoad name="search" data={{ q: typed.trim().toLowerCase().slice(0, 80), results: parts.length, triFive: triCount, corrected: !!corrected, filtered: !!(year || body || area) }} />}
       <h1>{heading}</h1>
       {corrected && (
         <p className="text-lg rounded-lg bg-ivory p-4">
@@ -70,7 +75,10 @@ export default async function PartsPage({ searchParams }: { searchParams: SP }) 
       )}
 
       <p className="text-lg font-bold" aria-live="polite">
-        {parts.length === 0 ? 'No parts match.' : parts.length === 1 ? '1 part' : `${parts.length} parts`}
+        {parts.length === 0 ? 'No parts match.' : parts.length === 1 ? '1 part' : `${parts.length.toLocaleString()} parts`}
+        {everyCar && triCount > 0 && triCount < parts.length && (
+          <span className="font-normal"> ({triCount.toLocaleString()} for ’55–’57 Chevys, listed first)</span>
+        )}
       </p>
 
       {parts.length === 0 && (

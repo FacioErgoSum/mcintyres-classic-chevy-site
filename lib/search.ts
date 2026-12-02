@@ -1,6 +1,6 @@
-// Searching the Tri-Five catalog: matching what people type to the supplier's
-// wording, and ranking the part they mean first. Safe in the browser; lib/catalog.ts
-// runs it over the catalog.
+// Searching the catalog: matching what people type to the supplier's wording, and
+// ranking the part they mean first. Covers Tri-Five parts and every other car
+// (Tri-Fives rank first). Safe in the browser; lib/catalog.ts runs it over the catalog.
 import type { Fitment } from './fitment';
 
 /** What search needs to know about a part. */
@@ -14,6 +14,8 @@ export type Searchable = {
   altPartNumbers?: string[];
   fitment: Fitment;
   stock?: { status: string };
+  /** Tri-Five part: its years come from fitment (with Dad's answers); other cars' from the title. */
+  triFive?: boolean;
 };
 
 // Joins words that people write more than one way, so a search and a title always
@@ -63,6 +65,16 @@ export const SYNONYMS: Record<string, string[]> = {
   carpet: ['carpet', 'mat'],
   gas: ['gas', 'fuel'],
   fuel: ['fuel', 'gas'],
+  // Other cars: what people call them vs. how Golden Star titles them
+  truck: ['truck', 'pickup', 'p/u', 'c10', 'c-10', 'k10', 'c20', 'suburban', 'blazer', 'c/k'],
+  pickup: ['pickup', 'truck', 'p/u', 'c10', 'c-10', 'k10'],
+  nova: ['nova', 'chevy ii'],
+  mopar: ['dodge', 'plymouth', 'chrysler'],
+  vw: ['volkswagen', 'vw'],
+  volkswagen: ['volkswagen', 'vw'],
+  benz: ['benz', 'mercedes'],
+  mercedes: ['mercedes', 'benz'],
+  tank: ['tank'],
 };
 
 // Words that describe the car, not the part. They help rank results but aren't required
@@ -89,6 +101,44 @@ const wordsOf = (q?: string) => (q || '').toLowerCase().split(/\s+/).map((w) => 
 
 export type Search = { words: string[]; soft: string[]; years: number[]; series: string[] };
 
+// A model year someone typed: "1974", "74" or "’74" (apostrophes are dropped before this).
+// Two digits from 28 up mean the 1900s; smaller numbers are left alone ("2 door").
+function typedYear(t: string): number | null {
+  let m = t.match(/^(19\d\d|20[0-2]\d)$/);
+  if (m) return Number(m[1]);
+  m = t.match(/^(\d\d)$/);
+  if (m && Number(m[1]) >= 28) return 1900 + Number(m[1]);
+  return null;
+}
+// "73-87" or "1973-1987" typed as one word: every year in between.
+function typedRange(t: string): number[] | null {
+  const m = t.match(/^(\d{2}|\d{4})-(\d{2}|\d{4})$/);
+  if (!m) return null;
+  const a = typedYear(m[1]);
+  let b = typedYear(m[2]);
+  if (a && b && b < a && m[2].length === 2) b = Math.floor(a / 100) * 100 + Number(m[2]);
+  if (!a || !b || b < a || b - a > 40) return null;
+  return Array.from({ length: b - a + 1 }, (_, i) => a + i);
+}
+
+/**
+ * The model years a title names: "1973-1987 Chevy C10" → 1973 to 1987,
+ * "1967-72 Camaro" → 1967 to 1972, "1965, 1966 Impala" → 1965 and 1966.
+ */
+export function modelYearsOf(title: string): number[] {
+  const out = new Set<number>();
+  const t = title.replace(/[–—]/g, '-');
+  const ranged = t.replace(/\b(19\d\d|20[0-2]\d)\s*-\s*(19\d\d|20[0-2]\d|\d\d)\b/g, (_m, a: string, b: string) => {
+    const from = Number(a);
+    let to = b.length === 2 ? Math.floor(from / 100) * 100 + Number(b) : Number(b);
+    if (to < from) to += 100;
+    if (to - from <= 60) for (let y = from; y <= to; y++) out.add(y);
+    return ' ';
+  });
+  for (const m of ranged.matchAll(/\b(19\d\d|20[0-2]\d)\b/g)) out.add(Number(m[1]));
+  return [...out];
+}
+
 export function parseSearch(q?: string): Search {
   const norm = normalizeSearchText(q || '');
   const all = wordsOf(norm);
@@ -96,8 +146,10 @@ export function parseSearch(q?: string): Search {
   const words: string[] = [];
   const soft: string[] = [];
   for (const raw of all) {
-    const y = raw.match(/^(?:19)?(5[5-7])$/);
-    if (y) { years.push(1900 + Number(y[1])); continue; }
+    const range = typedRange(raw);
+    if (range) { years.push(...range); continue; }
+    const y = typedYear(raw);
+    if (y) { years.push(y); continue; }
     const w = singular(raw);
     (SOFT.has(raw) ? soft : words).push(w);
   }
@@ -109,8 +161,22 @@ export function parseSearch(q?: string): Search {
 
 const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const numbersOf = (p: Searchable) => [p.partNumber, ...(p.altPartNumbers || [])].filter(Boolean).map((n) => compact(n!));
-const hayOf = (p: Searchable) => normalizeSearchText(`${p.name} ${p.title} ${p.supplierTitle ?? ''} ${p.partNumber ?? ''} ${(p.altPartNumbers || []).join(' ')}`);
+// Worked out once per part and kept: the catalog has about 11,000 parts and every search reads them all.
+type Prepared = { hay: string; pns: string[]; years: number[] };
+const prepared = new WeakMap<Searchable, Prepared>();
+function prep(p: Searchable): Prepared {
+  let x = prepared.get(p);
+  if (!x) {
+    x = {
+      hay: normalizeSearchText(`${p.name} ${p.title} ${p.supplierTitle ?? ''} ${p.partNumber ?? ''} ${(p.altPartNumbers || []).join(' ')}`),
+      pns: [p.partNumber, ...(p.altPartNumbers || [])].filter(Boolean).map((n) => compact(n!)),
+      years: p.triFive !== false && p.fitment.years.length ? [...p.fitment.years] : modelYearsOf(p.supplierTitle ?? p.title),
+    };
+    prepared.set(p, x);
+  }
+  return x;
+}
+const numbersOf = (p: Searchable) => prep(p).pns;
 
 function matchesWord(hay: string, pns: string[], w: string): boolean {
   if (hay.includes(w)) return true;
@@ -120,12 +186,16 @@ function matchesWord(hay: string, pns: string[], w: string): boolean {
 }
 
 export function matchesSearch(p: Searchable, s: Search): boolean {
-  if (s.years.length && !s.years.some((y) => p.fitment.years.includes(y as Fitment['years'][number]))) return false;
-  const hay = hayOf(p);
-  const pns = numbersOf(p);
+  const { hay, pns, years } = prep(p);
+  if (s.years.length && !s.years.some((y) => years.includes(y))) return false;
   return s.words.every((w) => matchesWord(hay, pns, w));
 }
 
+// Words that make a title a different kind of part than the one searched for
+// when they come right after it: "Fender Emblem", "Quarter Panel Molding", "Hood Hinge".
+const ACCESSORY = /^(to|emblems?|scripts?|ornaments?|badges?|decals?|letters?|moldings?|mouldings?|trim|spears?|clips?|brackets?|braces?|kits?|aprons?|extensions?|bolts?|screws?|nuts?|gaskets?|seals?|weatherstrips?|latch(es)?|hinges?|patch(es)?|sections?|supports?|reinforcements?|fillers?|retainers?|grommets?|spacers?|plugs?|covers?|inserts?|liners?|bezels?|lens(es)?|bumpers?|pads?|stops?|springs?|cables?|rods?|handles?|knobs?|locks?|strikers?|channels?|runners?|regulators?|tracks?|guides?|shims?|hardware|insulation|mounting|mount|backing)$/;
+// Words for the car's body, not the part ("1956 quarter sedan").
+const BODY_WORD = /^(sedan|hardtop|convertible|wagon|nomad|coupe|door|delivery|pickup|truck|car|cars)$/;
 const SMALL_BITS = /\b(braces?|brackets?|patch(es)?|sections?|supports?|clips?|extensions?|reinforcements?|gaskets?|seals?|plugs?|hardware|bolts?|screws?|retainers?|shims?|grommets?|spacers?|block off)\b/i;
 const word = (w: string) => new RegExp(`\\b${esc(w)}(s|es)?\\b`);
 
@@ -171,13 +241,26 @@ export function searchScore(p: Searchable, s: Search): number {
     const joiner = title.search(/\b(with|w\/|incl|for|to|fits?|inside|behind|under)\b/);
     if (joiner >= 0 && at > joiner) score -= 25;
     if (word(s.words[s.words.length - 1]).test(title) && new RegExp(`\\b${esc(s.words[s.words.length - 1])}(s|es)?$`).test(title)) score += 10;
-    // "Quarter Panel Section", "Hood Latch": a piece of the part, not the part itself
-    const after = title.match(new RegExp(`\\b${esc(s.words.join(' '))}(?:s|es)?\\s+([a-z0-9]+)`));
-    if (after && !STILL_THE_PART.has(after[1]) && !/^\d/.test(after[1]) && !s.soft.includes(after[1])) score -= 20;
+    // "Quarter Panel Section", "Hood Latch": a piece of the part, not the part itself.
+    // Checked after the whole search and after each part word in it ("quarter" in
+    // "Sedan Quarter Window Regulator"); body-style words like "sedan" don't count.
+    // "Panel" is skipped over, so "Quarter Panel Molding" is a molding.
+    const anchors = [...(s.words.length > 1 ? [s.words.join(' ')] : []), ...s.words.filter((w) => !BODY_WORD.test(w))];
+    let worst = 0;
+    for (const a of anchors) {
+      const after = title.match(new RegExp(`\\b${esc(a)}(?:s|es)?\\s+(?:[&+]\\s+)?(?:panels?\\s+)?(?:\\d+\\s+)*([a-z]+)`));
+      if (!after || STILL_THE_PART.has(after[1]) || s.soft.includes(after[1]) || s.words.includes(singular(after[1]))) continue;
+      // "Fender Emblem", "Rocker Panel Molding": a different kind of part altogether, below every real match
+      worst = Math.min(worst, ACCESSORY.test(after[1]) ? -110 : -20);
+    }
+    score += worst;
   }
   // Only the part's own name counts, not what comes with it ("Grille Complete With Chrome Brace").
   const small = SMALL_BITS.exec(p.title.split(/\b(?:with|w\/|incl)\b/i)[0]);
   if (small && !words.some((w) => small[0].toLowerCase().startsWith(w))) score -= 30;
+  // We're a Tri-Five shop: their parts come first, then other Chevy and GM parts.
+  if (p.triFive) score += 200;
+  else if (/\b(chevy|chevrolet|gmc|gm)\b/i.test(p.supplierTitle ?? p.title)) score += 3;
   return score;
 }
 

@@ -335,6 +335,10 @@ type CatalogCache = {
   cache: { at: number; stamp: string | null; parts: Part[] } | null;
   reviewed: { from: Part[]; reviews: Reviews; parts: Part[] } | null;
   checkedAt: number;
+  /** Every other car's parts, for search (about 10,600). Refreshed with the Tri-Five list. */
+  others?: { stamp: string | null; parts: Part[]; loading?: Promise<Part[]> } | null;
+  /** Tri-Five + others together, and their words for typo fixes. */
+  everything?: { tri: Part[]; others: Part[]; parts: Part[]; words: Map<string, number> } | null;
 };
 const shared: CatalogCache = ((globalThis as unknown as { __mcintyresCatalog?: CatalogCache }).__mcintyresCatalog ??= {
   cache: null,
@@ -348,6 +352,8 @@ const CHECK_MS = 5 * 1000;
 export function forgetCachedParts() {
   shared.cache = null;
   shared.reviewed = null;
+  shared.others = null;
+  shared.everything = null;
 }
 
 /** When any product last changed (null when it can't be asked). */
@@ -416,16 +422,81 @@ const wordsOf = (q?: string) => (q || '').toLowerCase().split(/\s+/).map((w) => 
 
 // ---------- Search (lib/search.ts) ----------
 
-let vocab: { from: Part[]; words: Map<string, number> } | null = null;
+// What a list or search result needs; descriptions are left out to keep 10,000+ parts light.
+const listColumns = (cols: string) => cols.replace('description, our_description, ', '');
+
+/** Every published part for other cars (not Tri-Five), for search. Kept in memory like the Tri-Five list. */
+async function otherPartsForSearch(): Promise<Part[]> {
+  const tri = await allPartsAsGuessed(); // also refreshes shared.cache.stamp when something changed
+  const stamp = shared.cache?.stamp ?? null;
+  const o = shared.others;
+  if (o && o.stamp === stamp && !o.loading) return o.parts;
+  if (o?.loading) return o.loading;
+  const loading = (async () => {
+    let parts: Part[] = [];
+    if (URL && KEY) {
+      // 1,000 rows per request (Supabase's limit): the first one also gives the total, the rest load side by side.
+      const pageOf = (from: number, count?: 'exact') =>
+        withColumns((cols) =>
+          db().from('products').select(listColumns(cols), count ? { count } : undefined)
+            .eq('is_published', true).not('vehicle_line', 'is', null).neq('vehicle_line', 'tri-five')
+            .order('handle').range(from, from + 999),
+        );
+      const first = await pageOf(0, 'exact');
+      if (first.error) {
+        if (/vehicle_line/.test(first.error.message)) return [];
+        throw new Error(`Supabase: ${first.error.message}`);
+      }
+      const rows = [...((first.data || []) as unknown as Row[])];
+      const total = first.count ?? rows.length;
+      const rest = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(total / 1000) - 1) }, (_, i) => pageOf((i + 1) * 1000)));
+      for (const r of rest) {
+        if (r.error) throw new Error(`Supabase: ${r.error.message}`);
+        rows.push(...((r.data || []) as unknown as Row[]));
+      }
+      parts = rows.map(toPart).filter((p): p is Part => !!p && !p.triFive);
+    } else if (LOCAL) {
+      parts = localAll().map(toPart).filter((p): p is Part => !!p && !p.triFive);
+    }
+    // Parts Dad marked "not a Tri-Five" on /review live in this list too.
+    const reviews = loadReviews();
+    const moved = tri.filter((p) => reviews[p.handle]?.notTriFive).map((p) => applyReview(p, reviews[p.handle]));
+    return [...parts, ...moved];
+  })();
+  shared.others = { stamp, parts: o?.parts ?? [], loading };
+  try {
+    const parts = await loading;
+    shared.others = { stamp, parts };
+    return parts;
+  } catch (e) {
+    shared.others = null;
+    throw e;
+  }
+}
+
+/** Tri-Five parts plus every other car's, for the search bar. */
+async function everything(): Promise<{ parts: Part[]; words: Map<string, number> }> {
+  const tri = await allParts();
+  let others: Part[] = [];
+  try {
+    others = await otherPartsForSearch();
+  } catch (e) {
+    console.error('Search: other cars’ parts could not be loaded; searching Tri-Five parts only.', e);
+  }
+  const e = shared.everything;
+  if (e && e.tri === tri && e.others === others) return e;
+  const parts = [...tri, ...others];
+  const next = { tri, others, parts, words: vocabularyOf(parts) };
+  shared.everything = next;
+  return next;
+}
 
 /**
  * A corrected search when a word looks like a typo ("headight" → "headlight"), or null.
  * Only words the catalog doesn't contain are changed; numbers and part numbers never are.
  */
 export async function suggestSearch(q: string): Promise<string | null> {
-  const parts = await allParts();
-  if (vocab?.from !== parts) vocab = { from: parts, words: vocabularyOf(parts) };
-  return suggestFrom(vocab.words, q);
+  return suggestFrom((await everything()).words, q);
 }
 
 /** Tri-Five parts matching the planner or a search, best match first. */
@@ -442,10 +513,27 @@ export async function findParts({ year, body, area, q }: Filter): Promise<Part[]
   return rankParts(found, search);
 }
 
+/**
+ * The search bar: every part, Tri-Five or not, best match first (Tri-Fives rank first).
+ * "1974 rocker" finds parts titled 1973-1987; "’69 camaro quarter" finds 1967-1969 ones.
+ */
+export async function searchAllParts(q: string, line?: string): Promise<Part[]> {
+  const search = parseSearch(q);
+  if (!search.words.length && !search.years.length) return [];
+  const { parts } = await everything();
+  const found = parts.filter((p) => (!line || p.line === line) && matchesSearch(p, search));
+  return search.words.length ? rankParts(found, search) : found;
+}
+
 // ---------- Non Tri-Five: looked up from the database on request ----------
 
 /** Non Tri-Five parts, optionally in one vehicle line and/or matching a search. */
 export async function findOtherParts({ line, q, limit = 30 }: { line?: string; q?: string; limit?: number }): Promise<{ parts: Part[]; total: number }> {
+  // A search uses the same search as the search bar, limited to other cars.
+  if (q && (parseSearch(q).words.length || parseSearch(q).years.length)) {
+    const found = (await searchAllParts(q, line)).filter((p) => !p.triFive);
+    return { parts: found.slice(0, limit), total: found.length };
+  }
   const words = wordsOf(q);
   if (URL && KEY) {
     const { data, count, error } = await withColumns((cols) => {
