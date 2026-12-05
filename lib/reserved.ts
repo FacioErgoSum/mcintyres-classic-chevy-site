@@ -1,6 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase/server';
-import { MAX_PER_ORDER, STOCK_BUFFER } from './stock';
+import { stockFor } from './stock';
 
 // Golden Star's stock is only read every so often (the scraper's `npm run stock`).
 // Parts sold here since that read haven't come off Golden Star's count yet, so
@@ -43,8 +43,11 @@ export async function stillForSale(handles: string[], opts: { live: boolean; exc
       }
     }
     for (const p of counted) {
-      const left = p.stock_status === 'out' || !p.stock_qty ? 0 : Math.max(0, p.stock_qty - STOCK_BUFFER - (sold.get(p.handle) || 0));
-      out.set(p.handle, Math.min(MAX_PER_ORDER, left));
+      // Same limit the part page shows (lib/stock.ts: at least 1 while Golden Star
+      // shows any), less what's sold here since the count. Using a different rule
+      // here let people add 1-in-stock parts that checkout then called sold out.
+      const limit = stockFor(p.stock_status, p.stock_qty, false).maxQty;
+      out.set(p.handle, Math.max(0, limit - (sold.get(p.handle) || 0)));
     }
   } catch (e) {
     console.error('Stock check against recent orders failed:', e instanceof Error ? e.message : e);
