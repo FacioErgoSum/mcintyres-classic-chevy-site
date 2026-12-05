@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { fitmentFromTitle, fits, type Fitment } from './fitment';
 import { areasFor, type AreaId } from './areas';
 import { shipClass } from './shipping';
-import { lineFromCategories } from './lines';
+import { fixLine, lineFromCategories } from './lines';
 import { shortYears } from './years';
 import { stockFor, type Stock } from './stock';
 import { loadReviews, reviewFitment, type Review, type Reviews } from './reviews';
@@ -188,7 +188,7 @@ function toPart(r: Row): Part | null {
       return [{ thumb: shopifySized(u, 400), large: shopifySized(u, 1400), original: u }];
     });
   const cats = (r.product_categories || []).map((c) => c.category_path);
-  const line = r.supplier_id === 'mcintyre' ? 'tri-five' : r.vehicle_line || lineFromCategories(cats, r.title);
+  const line = r.supplier_id === 'mcintyre' ? 'tri-five' : r.vehicle_line ? fixLine(r.vehicle_line, r.title) : lineFromCategories(cats, r.title);
   const triFive = line === 'tri-five';
   // Customers see the title with the supplier's typos fixed; fitment, areas and
   // shipping below still read the supplier's own title.

@@ -7,6 +7,15 @@ export const SHELL_OFF_RETAIL = 0.05; // complete body shells: 5% under Golden S
 // An 18% markup keeps about 12% after card fees; flag anything under 10%.
 export const MIN_MARGIN = 0.1;
 
+// Stripe's standard US card price, used until an order's real fee is known.
+export const STRIPE_PCT = 0.029;
+export const STRIPE_FIXED = 0.3;
+export const stripeFeeEstimate = (total: number) => Math.round((total * STRIPE_PCT + STRIPE_FIXED) * 100) / 100;
+
+// Share of each order's margin that goes back into the business (stock, ads,
+// tools, the warehouse fund). What's left is profit. Change it here.
+export const REINVEST_SHARE = 0.5;
+
 const endIn95 = (n: number) => Math.max(0.95, Math.ceil(n) - 0.05);
 /** The price pricing.js would set: cost + 18% (shells: 5% under Golden Star), ending in .95, never above Golden Star. */
 export function rulePrice(cost: number | null, gsRetail: number | null, shell: boolean): number | null {

@@ -54,7 +54,8 @@ export default async function AccountPage() {
       </div>
 
       {isAdmin && (
-        <p>
+        <p className="flex flex-wrap gap-3">
+          <Link href="/admin/orders" className="btn-main sm:w-auto">Orders &amp; profit (admin)</Link>
           <Link href="/admin/prices" className="btn-main sm:w-auto">Prices &amp; margins (admin)</Link>
         </p>
       )}

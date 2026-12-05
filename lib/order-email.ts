@@ -1,5 +1,9 @@
 import 'server-only';
 import type { Order, OrderLine } from './orders';
+import { goldenStarEmail } from './goldenstar-email';
+import { orderNumber } from './order-number';
+
+export { orderNumber };
 
 // The "new order" email: everything needed to place the order, nothing else.
 
@@ -35,7 +39,6 @@ const section = (title: string, body: string) =>
 
 export function orderEmail(
   order: Order,
-  gs: { url: string | null; missing: OrderLine[] },
   printful: { status: string; detail: string },
   stockWarnings: string[] = [],
 ): { subject: string; html: string; text: string } {
@@ -45,6 +48,7 @@ export function orderEmail(
   const ours = order.lines.filter((l) => (l.kind === 'part' && l.supplier === 'mcintyre') || l.kind === 'mailer');
   const printed = order.lines.filter((l) => l.kind === 'printed');
   const freight = gsLines.some((l) => l.freight);
+  const gsMail = goldenStarEmail(order);
 
   const subject = `${order.live ? '' : '[TEST] '}${stockWarnings.length ? '[CHECK FIRST] ' : ''}New order: ${order.shipTo.name || order.customer.name} – ${money(order.totals.total)}`;
 
@@ -73,11 +77,12 @@ export function orderEmail(
 
   if (gsLines.length) {
     html += section(
-      `1. Order from Golden Star${freight ? ' (truck freight)' : ''}`,
+      `1. Email the order to Golden Star${freight ? ' (truck freight)' : ''}`,
       `${table(gsLines, true)}
-      <p style="margin:18px 0 8px">${gs.url ? button(gs.url, 'Open Golden Star cart') : ''}</p>
-      ${gs.url ? '<p style="font-size:15px;color:#555;margin:0">Opens Golden Star’s checkout with these parts in the cart. Sign in to your dealer account, copy the Ship to address above into the delivery form, then place the order.</p>' : ''}
-      ${gs.missing.length ? `<p style="font-size:16px;color:#a33"><b>Add by hand:</b> ${gs.missing.map((l) => `${esc(l.partNumber || l.name)} ×${l.qty}`).join(', ')} (couldn’t find these on goldenstarauto.site).</p>` : ''}`,
+      ${gsMail ? `<p style="margin:18px 0 8px">${button(gsMail.gmailUrl, 'Email this order to Nick')}</p>
+      <p style="font-size:15px;color:#555;margin:0 0 12px">Opens a new Gmail message to ${esc(gsMail.to)} with everything filled in. Read it over, then press Send. Golden Star charges the card on file. Not using Gmail? <a href="${esc(gsMail.mailtoUrl)}">Open it in your mail app</a>.</p>
+      <div style="font-size:14px;color:#555;margin:0 0 4px"><b>The email:</b> ${esc(gsMail.subject)}</div>
+      <pre style="font-family:Menlo,Consolas,monospace;font-size:14px;line-height:1.45;background:#f7f7f7;border:1px solid #ddd;padding:12px;border-radius:8px;white-space:pre-wrap;margin:0">${esc(gsMail.body)}</pre>` : ''}`,
     );
   }
   if (ours.length) {
@@ -120,7 +125,7 @@ export function orderEmail(
     `Phone: ${order.customer.phone || 'not given'}`,
     `Email: ${order.customer.email || 'not given'}`,
     '',
-    ...(gsLines.length ? ['GOLDEN STAR', ...gsLines.map((l) => `${l.qty} × ${l.partNumber || ''} ${l.name}`), gs.url ? `Cart: ${gs.url}` : '', ''] : []),
+    ...(gsMail ? ['EMAIL THIS TO GOLDEN STAR', `To: ${gsMail.to}${gsMail.cc ? `  Cc: ${gsMail.cc}` : ''}`, `Subject: ${gsMail.subject}`, '', gsMail.body, '', `Open in Gmail: ${gsMail.gmailUrl}`, ''] : []),
     ...(ours.length ? ['SHIP FROM SCRANTON', ...ours.map((l) => `${l.qty} × ${l.name}`), ''] : []),
     ...(printed.length ? ['PRINTFUL', ...printed.map((l) => `${l.qty} × ${l.name}`), printful.detail, 'Printful orders: https://www.printful.com/dashboard/default/orders', ''] : []),
     `Total paid: ${money(order.totals.total)}`,
@@ -150,9 +155,4 @@ export async function sendOrderEmail(msg: { subject: string; html: string; text:
     }),
   });
   if (!res.ok) throw new Error(`Resend: HTTP ${res.status} ${await res.text()}`);
-}
-
-/** The short order number customers see (the end of the Stripe checkout id). */
-export function orderNumber(id: string) {
-  return id.slice(-10).toUpperCase();
 }

@@ -46,6 +46,7 @@ export default async function AdminPricesPage({ searchParams }: { searchParams: 
       <nav className="flex flex-wrap gap-3" aria-label="Which parts">
         <Link href="/admin/prices" className={tab(!other)}>Tri-Five &amp; McIntyre-Made</Link>
         <Link href="/admin/prices?view=other" className={tab(other)}>Other makes</Link>
+        <Link href="/admin/orders" className={tab(false)}>Orders &amp; profit</Link>
       </nav>
 
       {other && (

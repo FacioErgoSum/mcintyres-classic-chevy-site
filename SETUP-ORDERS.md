@@ -63,5 +63,19 @@ Ask your accountant which states you need to collect in.
 1. Customer pays on Stripe.
 2. Stripe calls `/api/stripe-webhook`.
 3. Printed merch is sent to Printful.
-4. You get an email with the ship-to address, phone, what to order from Golden Star with an
-   **Open Golden Star cart** button (parts already in the cart, address filled in), and what ships from Scranton.
+4. You get an email with the ship-to address, phone, and a ready-made order email for Nick at Golden Star:
+   press **Email this order to Nick**, read it over in Gmail, and Send. Golden Star charges the card on file.
+   (Golden Star's website checkout kept rejecting addresses, so Nick asked for orders by email, Nov 2026.)
+5. The order, its part costs and Stripe's fee are saved for **/admin/orders**. When Golden Star's invoice
+   comes in, type its total under the order so the margin is exact.
+
+## Orders & profit page
+
+Run `supabase/2026-12-order-margins.sql` once in Supabase → SQL Editor. Then /admin/orders shows every
+order's margin (after sales tax, Stripe's fee and what Golden Star charges) and profit (margin minus the
+share reinvested, `REINVEST_SHARE` in `lib/margins.ts`).
+
+Optional Netlify variables for the Golden Star email:
+`GOLDEN_STAR_ORDER_EMAIL` (default nicholas@goldenstarauto.com), `GOLDEN_STAR_ORDER_CC` (default
+g3chevyparts@gmail.com; set it empty for no Cc), `GOLDEN_STAR_ORDER_FROM` (the Gmail account the button
+opens, default macgeoffrey123@gmail.com).

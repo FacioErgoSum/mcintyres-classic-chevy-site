@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { goldenStarCart, orderFromSession, sendToPrintful } from '@/lib/orders';
+import { orderFromSession, sendToPrintful } from '@/lib/orders';
 import { orderEmail, sendOrderEmail } from '@/lib/order-email';
 import { saveOrder } from '@/lib/order-store';
 import { stillForSale } from '@/lib/reserved';
@@ -10,8 +10,9 @@ import { orderNumber } from '@/lib/order-email';
 
 // Stripe calls this right after a customer pays.
 // 1. Printed merch goes to Printful.
-// 2. You get an email with the ship-to address, what to order from Golden Star
-//    (with a one-tap cart link), and what ships from Scranton.
+// 2. You get an email with the ship-to address, a ready-to-send order email for
+//    Nick at Golden Star, and what ships from Scranton.
+// 3. The order is saved with its costs and Stripe's fee for /admin/orders.
 //
 // Setup: Stripe Dashboard → Developers → Webhooks → Add endpoint
 //   URL: https://<your site>/api/stripe-webhook
@@ -76,15 +77,30 @@ export async function POST(req: Request) {
         stockWarnings.push(`Shipping: the customer paid $${order.totals.shipping.toFixed(2)}, but parts to ${a.state || a.country} should be at least $${expected.amount.toFixed(2)} (${expected.label}). Check before ordering.`);
       }
     }
-    await saveOrder(order); // for the customer's account page; never blocks the email
-    const [gs, printful] = await Promise.all([goldenStarCart(order), sendToPrintful(order)]);
-    await sendOrderEmail(orderEmail(order, gs, printful, stockWarnings));
+    order.stripeFee = await stripeFee(stripe, order.paymentIntent);
+    await saveOrder(order); // for the customer's account page and /admin/orders; never blocks the email
+    const printful = await sendToPrintful(order);
+    await sendOrderEmail(orderEmail(order, printful, stockWarnings));
     console.log(`Order ${order.id}: emailed; Printful ${printful.status}`);
     return NextResponse.json({ ok: true });
   } catch (e) {
     // A 500 makes Stripe try again later (Printful ignores the repeat).
     console.error('Stripe webhook: order handling failed', e instanceof Error ? e.message : e);
     return NextResponse.json({ error: 'order handling failed' }, { status: 500 });
+  }
+}
+
+/** Stripe's fee on this payment, in dollars, or undefined if Stripe hasn't settled it yet. */
+async function stripeFee(stripe: Stripe, paymentIntent: string | undefined): Promise<number | undefined> {
+  if (!paymentIntent) return undefined;
+  try {
+    const pi = await stripe.paymentIntents.retrieve(paymentIntent, { expand: ['latest_charge.balance_transaction'] });
+    const charge = pi.latest_charge;
+    const bt = charge && typeof charge !== 'string' ? charge.balance_transaction : null;
+    return bt && typeof bt !== 'string' ? bt.fee / 100 : undefined;
+  } catch (e) {
+    console.warn('Stripe fee lookup failed:', e instanceof Error ? e.message : e);
+    return undefined;
   }
 }
 

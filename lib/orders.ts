@@ -15,6 +15,7 @@ export type OrderLine = {
   freight?: boolean;
   long?: boolean;
   printfulSyncVariantId?: number;
+  unitCost?: number | null; // what we pay each (Golden Star dealer price, Dad's cost); filled in when the order is saved
 };
 
 export type Address = { line1: string; line2?: string; city: string; state: string; zip: string; country: string };
@@ -30,6 +31,7 @@ export type Order = {
   shippingLabel: string;
   live: boolean;
   userId?: string; // the signed-in customer, if they were signed in at checkout
+  stripeFee?: number; // what Stripe kept, read after payment
 };
 
 const usd = (cents?: number | null) => (cents ?? 0) / 100;
@@ -93,43 +95,6 @@ export async function orderFromSession(stripe: Stripe, sessionId: string): Promi
     live: session.livemode,
     userId: /^[0-9a-f-]{36}$/i.test(session.client_reference_id || '') ? session.client_reference_id! : undefined,
   };
-}
-
-// ---------- Golden Star: one-tap cart link ----------
-
-const GS = 'https://goldenstarauto.site';
-
-/**
- * Golden Star's store is Shopify, so a link like /cart/<variant>:<qty>,… opens
- * their checkout with the parts already in the cart. The variant numbers are looked up live from Golden Star's public
- * product pages, so they're always current.
- */
-export async function goldenStarCart(order: Order): Promise<{ url: string | null; missing: OrderLine[] }> {
-  const gs = order.lines.filter((l) => l.kind === 'part' && l.supplier === 'golden_star');
-  if (!gs.length) return { url: null, missing: [] };
-  const found: string[] = [];
-  const missing: OrderLine[] = [];
-  await Promise.all(
-    gs.map(async (l) => {
-      try {
-        if (!l.handle) throw new Error('no handle');
-        const res = await fetch(`${GS}/products/${encodeURIComponent(l.handle)}.js`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const p = (await res.json()) as { variants?: { id: number; sku?: string }[] };
-        const v = p.variants?.find((x) => !l.partNumber || x.sku === l.partNumber) || p.variants?.[0];
-        if (!v) throw new Error('no variant');
-        found.push(`${v.id}:${l.qty}`);
-      } catch {
-        missing.push(l);
-      }
-    }),
-  );
-  if (!found.length) return { url: null, missing };
-
-  // Address prefill (checkout[shipping_address][…]) made Golden Star's checkout
-  // reject the address, so the link only fills the cart; the email shows the
-  // address ready to copy.
-  return { url: `${GS}/cart/${found.join(',')}`, missing };
 }
 
 // ---------- Printful: printed merch ----------

@@ -27,7 +27,18 @@ export const lineName = (id: string | null | undefined) =>
 // Same rule as the scraper's lines.js, for local testing from products.json.
 const TRI_FIVE_TITLE = /\b(19)?5[5-7]\b.*\b(chevy|chevrolet|bel ?air|nomad|210|150)\b/i;
 const NOT_CAR = /truck|pickup|p\/u|c10|3100|gmc|1st series|2nd series|corvette/i;
+// Golden Star files Dodge pickups, vans and Ramchargers with the Chrysler cars;
+// the site lists them under "Jeep and Dodge trucks", where people look for them.
+// Same rule as the scraper's lines.js.
+export const DODGE_TRUCK = /\b(ram|ramcharger|dakota|durango|rampage|p\/u|pickup|pick-up|trucks?|power ?wagon|[dw][- ]?[1-3][05]0|d50|m300|c?b[1-3][05]0{1,2}|a[- ]?10[08]|vans?|bedside|quad cab|club cab|crew cab|standard cab|regular cab|mega cab)\b/i;
+export const fixLine = (line: string, title: string) =>
+  line === 'chrysler' && DODGE_TRUCK.test(title) ? 'jeep-dodge' : line;
+
 export function lineFromCategories(cats: string[], title: string): string {
+  return fixLine(rawLine(cats, title), title);
+}
+
+function rawLine(cats: string[], title: string): string {
   if (cats.some((c) => c.startsWith('/tri-five'))) return 'tri-five';
   if (cats.some((c) => c.includes('(not in category pages)'))) return 'tri-five';
   const first = cats.find((c) => c.startsWith('/'))?.split('/')[1];
